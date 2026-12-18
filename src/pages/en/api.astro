@@ -1,0 +1,19 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ApiExplorer from '../../components/ApiExplorer.astro';
+---
+
+<Layout lang="en" title="HTTP / API" description="An HTTP and API client in the browser, Postman-style: every method, headers, parameters, JSON / form / multipart / GraphQL bodies, Bearer, Basic, API key and AWS SigV4 auth, variables and environments, collections, history, Postman, OpenAPI and curl import and export, WebSocket. Direct or through a small local bridge.">
+  <main data-explorer class="p-4 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <a href="/" class="text-terminal-green hover:text-terminal-blue text-sm">← index</a>
+      <div class="flex gap-2">
+          <a href="/api" class="text-xs border border-terminal-yellow/50 text-terminal-yellow hover:bg-terminal-yellow/10 px-3 py-1 rounded">Français</a>
+          <a href="/es/api" class="text-xs border border-terminal-yellow/50 text-terminal-yellow hover:bg-terminal-yellow/10 px-3 py-1 rounded">Español</a>
+      </div>
+    </div>
+    <h1 class="text-3xl text-terminal-green font-bold mb-2">🛰️ HTTP / API client</h1>
+    <p class="text-terminal-dim text-sm mb-6">Build and send your HTTP requests: every method, URL parameters, headers, bodies (JSON, text, XML, form, multipart with files, GraphQL), authentication (Bearer, Basic, API key, AWS Signature V4 computed in your browser), {'{{base_url}}'} variables and environments, collections and folders, history. The answer: status, timings (DNS, TCP, TLS, wait, download), size, headers, cookies, a formatted body (coloured JSON with a filter, XML, HTML in an isolated preview, images, hex) and its curl equivalent. Import and export: Postman v2.1 collections and environments, OpenAPI 3 and Swagger 2 (JSON or YAML), curl both ways (paste a curl into the URL). WebSocket too. With nothing installed the page sends straight from your browser (within CORS limits); with the small local Python bridge, from your machine, without limits: any host, internal or plain HTTP included, every header, every cookie. Your data stays in your browser.</p>
+    <ApiExplorer lang="en" />
+  </main>
+</Layout>

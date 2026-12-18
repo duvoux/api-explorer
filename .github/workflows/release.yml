@@ -1,0 +1,156 @@
+# Builds the bridge as a standalone executable (Python inside, nothing to install) for Linux, macOS
+# and Windows, on amd64 and arm64, and runs it for real on each target (scripts/smoke-bridge.py) before keeping it.
+# Then the desktop app (src-tauri/: the page plus that bridge) for the same targets.
+# Manual run: binaries as workflow artifacts. Tag v*: a GitHub Release with the binaries, SHA256SUMS and a
+# build provenance attestation (gh attestation verify <file> --repo ${{ github.repository }}).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NAME: api-bridge
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: linux-amd64 }        # old glibc: runs on newer distributions too
+          - { os: ubuntu-22.04-arm, target: linux-arm64 }
+          - { os: macos-15-intel, target: macos-amd64 }
+          - { os: macos-15, target: macos-arm64 }
+          - { os: windows-2025, target: windows-amd64 }
+          - { os: windows-11-arm, target: windows-arm64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: python -m pip install --disable-pip-version-check 'pyinstaller>=6,<7'   # the bridge itself needs only the standard library
+      - name: Build
+        run: |
+          ext=""; [ "$RUNNER_OS" = Windows ] && ext=".exe"
+          out="$NAME-${{ matrix.target }}$ext"
+          python -m PyInstaller --onefile --noconfirm --log-level WARN --name "$NAME-${{ matrix.target }}" public/api/api-bridge.py
+          echo "OUT=dist/$out" >> "$GITHUB_ENV"
+          ls -l "dist/$out"
+          python -c "import platform, PyInstaller; print(platform.platform(), platform.machine(), 'PyInstaller', PyInstaller.__version__)"
+      - name: Smoke test
+        run: python scripts/smoke-bridge.py "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}-${{ matrix.target }}
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+
+  # The desktop app (Tauri): the page built from this repository plus the bridge built above, for each target
+  app:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: linux-amd64, triple: x86_64-unknown-linux-gnu, bundles: 'deb,appimage' }
+          - { os: ubuntu-22.04-arm, target: linux-arm64, triple: aarch64-unknown-linux-gnu, bundles: deb }  # linuxdeploy (AppImage) fails on arm64
+          - { os: macos-15-intel, target: macos-amd64, triple: x86_64-apple-darwin, bundles: 'app,dmg' }
+          - { os: macos-15, target: macos-arm64, triple: aarch64-apple-darwin, bundles: 'app,dmg' }
+          - { os: windows-2025, target: windows-amd64, triple: x86_64-pc-windows-msvc, bundles: nsis }
+          - { os: windows-11-arm, target: windows-arm64, triple: aarch64-pc-windows-msvc, bundles: nsis }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.NAME }}-${{ matrix.target }}
+          path: bridge
+      - name: Bridge as the app's sidecar
+        run: |
+          ext=""; [ "$RUNNER_OS" = Windows ] && ext=".exe"
+          mv "bridge/$NAME-${{ matrix.target }}$ext" "src-tauri/binaries/$NAME-${{ matrix.triple }}$ext"
+          chmod +x "src-tauri/binaries/$NAME-${{ matrix.triple }}$ext"
+      - name: Build
+        run: |
+          npm ci --no-audit --no-fund
+          ./node_modules/.bin/tauri build --bundles "${{ matrix.bundles }}"
+      - name: Collect
+        run: |
+          b=src-tauri/target/release/bundle; mkdir -p out
+          shopt -s nullglob
+          for f in $b/dmg/*.dmg; do cp "$f" "out/api-explorer-${{ matrix.target }}.dmg"; done
+          for f in $b/deb/*.deb; do cp "$f" "out/api-explorer-${{ matrix.target }}.deb"; done
+          for f in $b/appimage/*.AppImage; do cp "$f" "out/api-explorer-${{ matrix.target }}.AppImage"; done
+          for f in $b/nsis/*-setup.exe; do cp "$f" "out/api-explorer-${{ matrix.target }}-setup.exe"; done
+          ls -l out
+          [ -n "$(ls out)" ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: [build, app]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/api-*
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          src=$(sha256sum public/api/api-bridge.py | cut -d' ' -f1)
+          {
+            echo "**API Explorer, the desktop app**: \`api-explorer-*\` (macOS .dmg, Windows -setup.exe, Linux .deb or .AppImage). It opens the HTTP / API client in its own window, already connected to the bridge it starts, so requests go out from your machine without CORS limits. Options go to the bridge, e.g. \`open -a \"API Explorer\" --args --no-store\`."
+            echo
+            echo "Standalone builds of \`public/api/api-bridge.py\` (SHA-256 \`$src\`, the script https://duvoux.net/api serves), built by this workflow and started for real on each target before release."
+            echo
+            echo "Download the file for your system, then: \`chmod +x\` it on Linux and macOS, and run it with the same options as the script (\`--help\`)."
+            echo "The binaries are not signed: on macOS, \`xattr -d com.apple.quarantine <file>\` (or right click → Open); on Windows, SmartScreen → More info → Run anyway."
+            echo
+            echo "Check a download: \`sha256sum -c SHA256SUMS --ignore-missing\` and \`gh attestation verify <file> --repo ${{ github.repository }}\`."
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md

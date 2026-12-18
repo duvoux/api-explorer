@@ -1,0 +1,29 @@
+---
+// Minimal page shell. On duvoux.net the page sits in the site's own layout (header, footer, i18n);
+// here only what the page needs: the terminal palette, the global styles and the full-screen helper.
+import '../styles/site.css';
+
+interface Props { lang: 'fr' | 'en' | 'es'; title: string; description: string }
+const { lang, title, description } = Astro.props;
+---
+<!doctype html>
+<html lang={lang} data-app data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="data:," />
+    <!-- the desktop app (data-app): dark unless light was chosen with explorerChrome's theme button, whatever the
+         system's setting; set before the first paint so a light desktop shows no white flash -->
+    <script is:inline>if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');</script>
+  </head>
+  <body class="bg-terminal-bg text-terminal-white font-mono min-h-screen">
+    <slot />
+  </body>
+</html>
+
+<script>
+  import { initExplorerChrome } from '../lib/explorerChrome';
+  initExplorerChrome();
+</script>

@@ -1,0 +1,1242 @@
+---
+// /api: an HTTP / API client in the browser. Requests of every method with parameters, headers, bodies (JSON, form,
+// multipart, raw, GraphQL), auth (Bearer, Basic, API key, AWS SigV4), {{variables}} and environments, collections and
+// folders, history, Postman / OpenAPI / curl import and export, WebSocket. Sent straight from the browser (fetch: CORS
+// rules) or through the visitor's local bridge (public/api/api-bridge.py, standard library only). Everything stays in
+// the browser (localStorage) or in the bridge's local file: nothing goes through duvoux.net.
+interface Props {
+  lang: 'fr' | 'en' | 'es';
+}
+const { lang } = Astro.props;
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const bridgeHash = createHash('sha256').update(readFileSync('public/api/api-bridge.py')).digest('hex').slice(0, 10);
+
+const S = {
+  fr: {
+    connectTitle: 'Pont local (facultatif)', modeDirect: 'direct', modeDirectNote: 'fetch depuis votre navigateur : CORS, en-têtes interdits, HTTPS seulement',
+    modeBridge: 'pont', connectBtn: '⇄ brancher le pont', hideBtn: 'masquer', disconnect: 'débrancher',
+    step1: 'Téléchargez le pont', step1b: '(Python 3.8+, bibliothèque standard seulement, rien à installer).',
+    step2: 'Lancez-le :', step3: 'Ouvrez le lien qu’il affiche (il contient un jeton), ou collez l’adresse et le jeton ci-dessous.',
+    address: 'Adresse du pont', token: 'Jeton', connect: 'Se connecter',
+    why: 'Pourquoi un pont ? Une page web ne lit la réponse d’une API que si celle-ci l’autorise (CORS), ne peut pas poser certains en-têtes (Host, Cookie, Origin, Content-Length…), ne voit jamais Set-Cookie, ne joint pas un hôte en HTTP simple ni, souvent, votre réseau interne. Le pont envoie la requête depuis votre machine et rend tout : statut, tous les en-têtes, cookies, corps, temps DNS / TCP / TLS, certificat, redirections.',
+    security: 'Le pont écoute sur 127.0.0.1, n’accepte que cette page avec son jeton et n’affiche que la méthode, l’URL sans paramètres et le statut de chaque requête. Vos collections et environnements restent dans votre navigateur (localStorage) ou, si vous le demandez, dans un fichier local du pont. Rien ne passe par duvoux.net.',
+    secMore: 'Modèle de sécurité et empreinte du pont →',
+    browser: 'Chrome demande l’autorisation d’accéder aux appareils du réseau local : acceptez-la. Safari bloque ces connexions.',
+    unreachable: 'Pont injoignable sur {a} : est-il lancé ? (et l’accès au réseau local est-il autorisé dans le navigateur ?)',
+    badToken: 'Jeton refusé par le pont : relancez-le et ouvrez le nouveau lien.',
+    collections: 'collections', history: 'historique', newCollection: '+ collection', importLbl: '⇩ importer', exportLbl: '⇧ exporter',
+    bridgeSave: '↥ fichier du pont', bridgeLoad: '↧ fichier du pont', bridgeSaveT: 'Enregistrer collections et environnements dans le fichier local du pont', bridgeLoadT: 'Recharger depuis le fichier local du pont',
+    clearHistory: 'vider', noHistory: 'Aucune requête envoyée.', search: 'filtrer…',
+    addReq: 'nouvelle requête', addFolder: 'nouveau dossier', settings: 'variables, auth, notes', rename: 'renommer', del: 'supprimer', dup: 'dupliquer', exportPm: 'exporter (Postman v2.1)',
+    confirmDelete: 'Supprimer « {n} » ?', promptName: 'Nom :', newReqName: 'nouvelle requête', newFolderName: 'dossier', newColName: 'ma collection',
+    env: 'env.', noEnv: '— aucun —', manageEnv: '{{ }} variables',
+    unsaved: 'non enregistrée', saveTo: '💾 enregistrer dans…', savedIn: 'dans', autosave: 'modifications enregistrées automatiquement dans la collection',
+    newReq: '+ nouvelle', send: 'Envoyer', cancel: 'Annuler', sending: 'envoi…', viaBridge: 'via le pont', viaDirect: 'en direct',
+    tParams: 'paramètres', tHeaders: 'en-têtes', tBody: 'corps', tAuth: 'auth', tSettings: 'réglages', tDoc: 'notes',
+    key: 'clé', value: 'valeur', namePh: 'nom de la requête',
+    bNone: 'aucun', bJson: 'JSON', bText: 'texte', bXml: 'XML', bForm: 'formulaire', bMultipart: 'multipart', bGraphql: 'GraphQL',
+    beautify: '{ } mettre en forme', gqlVars: 'variables (JSON)', invalidJson: 'JSON invalide : {e}', validJson: 'JSON valide',
+    file: 'fichier', chooseFile: '📎 choisir…', fileMissing: 'à rechoisir',
+    inherit: 'hériter', none: 'aucune', bearer: 'Bearer', basic: 'Basic', apikey: 'clé d’API', sigv4: 'AWS SigV4',
+    aToken: 'jeton', aPrefix: 'préfixe', aUser: 'utilisateur', aPass: 'mot de passe', aKey: 'nom', aValue: 'valeur', aIn: 'dans',
+    inHeader: 'un en-tête', inQuery: 'l’URL', aAccess: 'access key', aSecret: 'secret key', aSession: 'session token (facultatif)', aRegion: 'région', aService: 'service', auto: 'auto (d’après l’hôte)',
+    inheritFrom: 'utilise : {a}, de « {f} »', inheritNone: 'aucune auth au-dessus', show: 'afficher', secret: 'secret',
+    sigNote: 'Signée dans votre navigateur (WebCrypto) à l’envoi ; les clés ne quittent ni la page ni le pont.',
+    timeout: 'délai (s)', follow: 'suivre les redirections', verify: 'vérifier le certificat TLS (pont)',
+    settingsNote: 'En direct, le navigateur décide de TLS et, sans suivi des redirections, cache leur cible.',
+    docPh: 'Notes sur cette requête',
+    noResponse: 'Envoyez une requête : bouton Envoyer ou Ctrl / ⌘ + Entrée.',
+    rBody: 'corps', rHeaders: 'en-têtes', rCookies: 'cookies', rTiming: 'temps', rRequest: 'requête envoyée', rCurl: 'curl',
+    pretty: 'formaté', raw: 'brut', preview: 'aperçu', filter: 'filtre .items[0].name', copy: '⧉ copier', copied: 'copié ✓', save: '⤓ enregistrer',
+    partialHeaders: 'En direct, le navigateur ne montre que les en-têtes que le serveur expose (CORS), jamais Set-Cookie. Le pont montre tout.',
+    noCookies: 'Aucun Set-Cookie.', cookiesDirect: 'Le navigateur cache toujours Set-Cookie : branchez le pont pour les voir.',
+    dns: 'DNS', tcp: 'TCP', tls: 'TLS', sendT: 'envoi', wait: 'attente (TTFB)', down: 'réception', total: 'total',
+    timingDirect: 'Le détail n’apparaît que si le serveur l’autorise (Timing-Allow-Origin) ; le pont mesure tout.',
+    redirects: 'redirections', peer: 'IP', cert: 'certificat', truncated: 'réponse tronquée à {n}', wire: '{n} sur le réseau',
+    errCors: 'Le navigateur a bloqué la requête ou n’a pas pu la faire : réponse sans en-têtes CORS pour cette page, hôte injoignable, certificat refusé… Il n’en dit pas plus. Branchez le pont pour l’envoyer depuis votre machine.',
+    errMixed: 'Cette page est en HTTPS : le navigateur refuse un hôte en HTTP simple (sauf localhost). Branchez le pont.',
+    errBridge: 'Pont injoignable : relancez-le, ou débranchez-le pour envoyer en direct.',
+    dropped: 'En-têtes ignorés par le navigateur : {h} (le pont les envoie).',
+    opaque: 'Redirection non suivie : le navigateur en cache la cible et le statut. Cochez « suivre les redirections » ou branchez le pont.',
+    wsConnect: 'Connecter', wsDisconnect: 'Déconnecter', wsSend: 'envoyer', wsPh: 'message (texte ou JSON) — Ctrl / ⌘ + Entrée', wsProtocols: 'sous-protocoles (séparés par des virgules)',
+    wsOpen: 'ouvert en {ms} ms', wsClosed: 'fermé ({c})', wsHeadersDirect: 'En direct, le navigateur n’envoie pas d’en-têtes personnalisés : seul le pont le peut.', wsClear: 'vider', wsIdle: 'Non connecté.',
+    close: 'fermer', importTitle: 'Importer',
+    importHelp: 'Collez une commande curl, une collection ou un environnement Postman (v2.0 / v2.1), un document OpenAPI 3 ou Swagger 2 (JSON ou YAML), ou un export de cette page. Ou choisissez / déposez un fichier.',
+    importBtn: 'importer', imported: 'Importé : {w}', importedCurl: 'Requête chargée dans l’éditeur.',
+    exportTitle: 'Exporter', withSecrets: 'inclure les valeurs secrètes (variables secrètes, jetons, mots de passe)', exportWs: 'tout : collections, environnements, historique (fichier de cette page)', exportCol: 'Postman v2.1', exportEnv: 'environnement Postman', curlCur: 'requête en cours en curl',
+    envTitle: 'Variables', globals: 'globales', addEnv: '+ environnement', envName: 'nom', dupEnv: 'dupliquer', delEnv: 'supprimer',
+    varsHelp: 'Utilisez {{nom}} dans l’URL, les paramètres, les en-têtes, le corps et l’auth. Priorité : environnement > collection > globales. Dynamiques : {{$uuid}}, {{$timestamp}}, {{$isoTimestamp}}, {{$randomInt}}, {{$randomEmail}}. 🔒 = secret : masqué à l’affichage, vidé à l’export.',
+    colTitle: 'Collection', folderTitle: 'Dossier', name: 'nom', vars: 'variables', auth: 'auth', notes: 'notes',
+    saveAsTitle: 'Enregistrer dans…', saveBtn: 'enregistrer', newCol: 'nouvelle collection',
+    storeSaved: 'Enregistré dans {p}', storeLoaded: 'Chargé depuis {p}', storeEmpty: 'Le fichier du pont est vide.', storeReplace: 'Remplacer vos collections et environnements par ceux du fichier du pont ?',
+    quota: 'Stockage du navigateur plein : l’historique a été réduit.', warn: 'attention',
+    missing: 'variables inconnues : {v}', resolvedLabel: 'envoyée :',
+    agoS: 'à l’instant', agoM: 'il y a {n} min', agoH: 'il y a {n} h', agoD: 'il y a {n} j',
+  },
+  en: {
+    connectTitle: 'Local bridge (optional)', modeDirect: 'direct', modeDirectNote: 'fetch from your browser: CORS, forbidden headers, HTTPS only',
+    modeBridge: 'bridge', connectBtn: '⇄ plug the bridge in', hideBtn: 'hide', disconnect: 'unplug',
+    step1: 'Download the bridge', step1b: '(Python 3.8+, standard library only, nothing to install).',
+    step2: 'Run it:', step3: 'Open the link it prints (it holds a token), or paste the address and token below.',
+    address: 'Bridge address', token: 'Token', connect: 'Connect',
+    why: 'Why a bridge? A web page can only read an API’s answer when the API allows it (CORS), cannot set some headers (Host, Cookie, Origin, Content-Length…), never sees Set-Cookie, cannot reach a plain-HTTP host nor, often, your internal network. The bridge sends the request from your machine and hands everything back: status, every header, cookies, body, DNS / TCP / TLS timings, certificate, redirects.',
+    security: 'The bridge listens on 127.0.0.1, only accepts this page with its token, and prints only the method, the URL without its parameters and the status of each request. Your collections and environments stay in your browser (localStorage) or, when you ask, in a local file of the bridge. Nothing goes through duvoux.net.',
+    secMore: 'Security model and bridge fingerprint →',
+    browser: 'Chrome asks for permission to access devices on your local network: allow it. Safari blocks these connections.',
+    unreachable: 'Bridge unreachable on {a}: is it running? (and is local network access allowed in the browser?)',
+    badToken: 'Token refused by the bridge: restart it and open the new link.',
+    collections: 'collections', history: 'history', newCollection: '+ collection', importLbl: '⇩ import', exportLbl: '⇧ export',
+    bridgeSave: '↥ bridge file', bridgeLoad: '↧ bridge file', bridgeSaveT: 'Save collections and environments to the bridge’s local file', bridgeLoadT: 'Load from the bridge’s local file',
+    clearHistory: 'clear', noHistory: 'No request sent yet.', search: 'filter…',
+    addReq: 'new request', addFolder: 'new folder', settings: 'variables, auth, notes', rename: 'rename', del: 'delete', dup: 'duplicate', exportPm: 'export (Postman v2.1)',
+    confirmDelete: 'Delete “{n}”?', promptName: 'Name:', newReqName: 'new request', newFolderName: 'folder', newColName: 'my collection',
+    env: 'env.', noEnv: '— none —', manageEnv: '{{ }} variables',
+    unsaved: 'unsaved', saveTo: '💾 save to…', savedIn: 'in', autosave: 'changes are saved to the collection automatically',
+    newReq: '+ new', send: 'Send', cancel: 'Cancel', sending: 'sending…', viaBridge: 'through the bridge', viaDirect: 'direct',
+    tParams: 'params', tHeaders: 'headers', tBody: 'body', tAuth: 'auth', tSettings: 'settings', tDoc: 'notes',
+    key: 'key', value: 'value', namePh: 'request name',
+    bNone: 'none', bJson: 'JSON', bText: 'text', bXml: 'XML', bForm: 'form', bMultipart: 'multipart', bGraphql: 'GraphQL',
+    beautify: '{ } beautify', gqlVars: 'variables (JSON)', invalidJson: 'invalid JSON: {e}', validJson: 'valid JSON',
+    file: 'file', chooseFile: '📎 choose…', fileMissing: 'choose again',
+    inherit: 'inherit', none: 'none', bearer: 'Bearer', basic: 'Basic', apikey: 'API key', sigv4: 'AWS SigV4',
+    aToken: 'token', aPrefix: 'prefix', aUser: 'username', aPass: 'password', aKey: 'name', aValue: 'value', aIn: 'in',
+    inHeader: 'a header', inQuery: 'the URL', aAccess: 'access key', aSecret: 'secret key', aSession: 'session token (optional)', aRegion: 'region', aService: 'service', auto: 'auto (from the host)',
+    inheritFrom: 'uses: {a}, from “{f}”', inheritNone: 'no auth above', show: 'show', secret: 'secret',
+    sigNote: 'Signed in your browser (WebCrypto) when sent; the keys never leave the page or the bridge.',
+    timeout: 'timeout (s)', follow: 'follow redirects', verify: 'verify the TLS certificate (bridge)',
+    settingsNote: 'Direct: the browser decides about TLS and, when not following redirects, hides their target.',
+    docPh: 'Notes about this request',
+    noResponse: 'Send a request: the Send button or Ctrl / ⌘ + Enter.',
+    rBody: 'body', rHeaders: 'headers', rCookies: 'cookies', rTiming: 'timing', rRequest: 'sent request', rCurl: 'curl',
+    pretty: 'pretty', raw: 'raw', preview: 'preview', filter: 'filter .items[0].name', copy: '⧉ copy', copied: 'copied ✓', save: '⤓ save',
+    partialHeaders: 'Direct: the browser only shows the headers the server exposes (CORS), never Set-Cookie. The bridge shows them all.',
+    noCookies: 'No Set-Cookie.', cookiesDirect: 'The browser always hides Set-Cookie: plug the bridge in to see them.',
+    dns: 'DNS', tcp: 'TCP', tls: 'TLS', sendT: 'send', wait: 'wait (TTFB)', down: 'download', total: 'total',
+    timingDirect: 'Details only show when the server allows them (Timing-Allow-Origin); the bridge measures everything.',
+    redirects: 'redirects', peer: 'IP', cert: 'certificate', truncated: 'answer cut at {n}', wire: '{n} on the wire',
+    errCors: 'The browser blocked the request or could not make it: an answer without CORS headers for this page, an unreachable host, a refused certificate… It says no more. Plug the bridge in to send it from your machine.',
+    errMixed: 'This page is HTTPS: the browser refuses a plain-HTTP host (except localhost). Plug the bridge in.',
+    errBridge: 'Bridge unreachable: restart it, or unplug it to send directly.',
+    dropped: 'Headers ignored by the browser: {h} (the bridge sends them).',
+    opaque: 'Redirect not followed: the browser hides its target and status. Tick “follow redirects” or plug the bridge in.',
+    wsConnect: 'Connect', wsDisconnect: 'Disconnect', wsSend: 'send', wsPh: 'message (text or JSON) — Ctrl / ⌘ + Enter', wsProtocols: 'subprotocols (comma-separated)',
+    wsOpen: 'open in {ms} ms', wsClosed: 'closed ({c})', wsHeadersDirect: 'Direct: the browser sends no custom headers; only the bridge can.', wsClear: 'clear', wsIdle: 'Not connected.',
+    close: 'close', importTitle: 'Import',
+    importHelp: 'Paste a curl command, a Postman collection or environment (v2.0 / v2.1), an OpenAPI 3 or Swagger 2 document (JSON or YAML), or an export of this page. Or choose / drop a file.',
+    importBtn: 'import', imported: 'Imported: {w}', importedCurl: 'Request loaded into the editor.',
+    exportTitle: 'Export', withSecrets: 'include secret values (secret variables, tokens, passwords)', exportWs: 'everything: collections, environments, history (this page’s file)', exportCol: 'Postman v2.1', exportEnv: 'Postman environment', curlCur: 'current request as curl',
+    envTitle: 'Variables', globals: 'globals', addEnv: '+ environment', envName: 'name', dupEnv: 'duplicate', delEnv: 'delete',
+    varsHelp: 'Use {{name}} in the URL, parameters, headers, body and auth. Precedence: environment > collection > globals. Dynamic: {{$uuid}}, {{$timestamp}}, {{$isoTimestamp}}, {{$randomInt}}, {{$randomEmail}}. 🔒 = secret: masked on screen, emptied on export.',
+    colTitle: 'Collection', folderTitle: 'Folder', name: 'name', vars: 'variables', auth: 'auth', notes: 'notes',
+    saveAsTitle: 'Save to…', saveBtn: 'save', newCol: 'new collection',
+    storeSaved: 'Saved to {p}', storeLoaded: 'Loaded from {p}', storeEmpty: 'The bridge’s file is empty.', storeReplace: 'Replace your collections and environments with those of the bridge’s file?',
+    quota: 'Browser storage full: the history was shortened.', warn: 'warning',
+    missing: 'unknown variables: {v}', resolvedLabel: 'sent:',
+    agoS: 'just now', agoM: '{n} min ago', agoH: '{n} h ago', agoD: '{n} d ago',
+  },
+  es: {
+    connectTitle: 'Puente local (opcional)', modeDirect: 'directo', modeDirectNote: 'fetch desde su navegador: CORS, cabeceras prohibidas, solo HTTPS',
+    modeBridge: 'puente', connectBtn: '⇄ conectar el puente', hideBtn: 'ocultar', disconnect: 'desconectar',
+    step1: 'Descargue el puente', step1b: '(Python 3.8+, solo la biblioteca estándar, nada que instalar).',
+    step2: 'Ejecútelo:', step3: 'Abra el enlace que muestra (contiene un token), o pegue la dirección y el token abajo.',
+    address: 'Dirección del puente', token: 'Token', connect: 'Conectar',
+    why: '¿Por qué un puente? Una página web solo lee la respuesta de una API si esta lo permite (CORS), no puede poner ciertas cabeceras (Host, Cookie, Origin, Content-Length…), nunca ve Set-Cookie, no alcanza un host en HTTP simple ni, a menudo, su red interna. El puente envía la petición desde su máquina y lo devuelve todo: estado, todas las cabeceras, cookies, cuerpo, tiempos DNS / TCP / TLS, certificado, redirecciones.',
+    security: 'El puente escucha en 127.0.0.1, solo acepta esta página con su token y solo muestra el método, la URL sin parámetros y el estado de cada petición. Sus colecciones y entornos se quedan en su navegador (localStorage) o, si lo pide, en un archivo local del puente. Nada pasa por duvoux.net.',
+    secMore: 'Modelo de seguridad y huella del puente →',
+    browser: 'Chrome pide permiso para acceder a los dispositivos de la red local: acéptelo. Safari bloquea estas conexiones.',
+    unreachable: 'Puente inaccesible en {a}: ¿está en marcha? (¿y está permitido el acceso a la red local en el navegador?)',
+    badToken: 'Token rechazado por el puente: reinícielo y abra el nuevo enlace.',
+    collections: 'colecciones', history: 'historial', newCollection: '+ colección', importLbl: '⇩ importar', exportLbl: '⇧ exportar',
+    bridgeSave: '↥ archivo del puente', bridgeLoad: '↧ archivo del puente', bridgeSaveT: 'Guardar colecciones y entornos en el archivo local del puente', bridgeLoadT: 'Cargar desde el archivo local del puente',
+    clearHistory: 'vaciar', noHistory: 'Ninguna petición enviada.', search: 'filtrar…',
+    addReq: 'nueva petición', addFolder: 'nueva carpeta', settings: 'variables, auth, notas', rename: 'renombrar', del: 'eliminar', dup: 'duplicar', exportPm: 'exportar (Postman v2.1)',
+    confirmDelete: '¿Eliminar «{n}»?', promptName: 'Nombre:', newReqName: 'nueva petición', newFolderName: 'carpeta', newColName: 'mi colección',
+    env: 'ent.', noEnv: '— ninguno —', manageEnv: '{{ }} variables',
+    unsaved: 'sin guardar', saveTo: '💾 guardar en…', savedIn: 'en', autosave: 'los cambios se guardan automáticamente en la colección',
+    newReq: '+ nueva', send: 'Enviar', cancel: 'Cancelar', sending: 'enviando…', viaBridge: 'por el puente', viaDirect: 'directo',
+    tParams: 'parámetros', tHeaders: 'cabeceras', tBody: 'cuerpo', tAuth: 'auth', tSettings: 'ajustes', tDoc: 'notas',
+    key: 'clave', value: 'valor', namePh: 'nombre de la petición',
+    bNone: 'ninguno', bJson: 'JSON', bText: 'texto', bXml: 'XML', bForm: 'formulario', bMultipart: 'multipart', bGraphql: 'GraphQL',
+    beautify: '{ } formatear', gqlVars: 'variables (JSON)', invalidJson: 'JSON no válido: {e}', validJson: 'JSON válido',
+    file: 'archivo', chooseFile: '📎 elegir…', fileMissing: 'elegir de nuevo',
+    inherit: 'heredar', none: 'ninguna', bearer: 'Bearer', basic: 'Basic', apikey: 'clave de API', sigv4: 'AWS SigV4',
+    aToken: 'token', aPrefix: 'prefijo', aUser: 'usuario', aPass: 'contraseña', aKey: 'nombre', aValue: 'valor', aIn: 'en',
+    inHeader: 'una cabecera', inQuery: 'la URL', aAccess: 'access key', aSecret: 'secret key', aSession: 'session token (opcional)', aRegion: 'región', aService: 'servicio', auto: 'auto (según el host)',
+    inheritFrom: 'usa: {a}, de «{f}»', inheritNone: 'ninguna auth por encima', show: 'mostrar', secret: 'secreto',
+    sigNote: 'Firmada en su navegador (WebCrypto) al enviar; las claves no salen ni de la página ni del puente.',
+    timeout: 'plazo (s)', follow: 'seguir las redirecciones', verify: 'verificar el certificado TLS (puente)',
+    settingsNote: 'En directo, el navegador decide sobre TLS y, sin seguir las redirecciones, oculta su destino.',
+    docPh: 'Notas sobre esta petición',
+    noResponse: 'Envíe una petición: botón Enviar o Ctrl / ⌘ + Intro.',
+    rBody: 'cuerpo', rHeaders: 'cabeceras', rCookies: 'cookies', rTiming: 'tiempos', rRequest: 'petición enviada', rCurl: 'curl',
+    pretty: 'formateado', raw: 'bruto', preview: 'vista previa', filter: 'filtro .items[0].name', copy: '⧉ copiar', copied: 'copiado ✓', save: '⤓ guardar',
+    partialHeaders: 'En directo, el navegador solo muestra las cabeceras que el servidor expone (CORS), nunca Set-Cookie. El puente las muestra todas.',
+    noCookies: 'Ningún Set-Cookie.', cookiesDirect: 'El navegador siempre oculta Set-Cookie: conecte el puente para verlos.',
+    dns: 'DNS', tcp: 'TCP', tls: 'TLS', sendT: 'envío', wait: 'espera (TTFB)', down: 'recepción', total: 'total',
+    timingDirect: 'El detalle solo aparece si el servidor lo permite (Timing-Allow-Origin); el puente lo mide todo.',
+    redirects: 'redirecciones', peer: 'IP', cert: 'certificado', truncated: 'respuesta cortada a {n}', wire: '{n} en la red',
+    errCors: 'El navegador bloqueó la petición o no pudo hacerla: respuesta sin cabeceras CORS para esta página, host inaccesible, certificado rechazado… No dice más. Conecte el puente para enviarla desde su máquina.',
+    errMixed: 'Esta página es HTTPS: el navegador rechaza un host en HTTP simple (salvo localhost). Conecte el puente.',
+    errBridge: 'Puente inaccesible: reinícielo, o desconéctelo para enviar en directo.',
+    dropped: 'Cabeceras ignoradas por el navegador: {h} (el puente las envía).',
+    opaque: 'Redirección no seguida: el navegador oculta su destino y su estado. Marque «seguir las redirecciones» o conecte el puente.',
+    wsConnect: 'Conectar', wsDisconnect: 'Desconectar', wsSend: 'enviar', wsPh: 'mensaje (texto o JSON) — Ctrl / ⌘ + Intro', wsProtocols: 'subprotocolos (separados por comas)',
+    wsOpen: 'abierto en {ms} ms', wsClosed: 'cerrado ({c})', wsHeadersDirect: 'En directo, el navegador no envía cabeceras personalizadas: solo el puente puede.', wsClear: 'vaciar', wsIdle: 'No conectado.',
+    close: 'cerrar', importTitle: 'Importar',
+    importHelp: 'Pegue un comando curl, una colección o un entorno de Postman (v2.0 / v2.1), un documento OpenAPI 3 o Swagger 2 (JSON o YAML), o una exportación de esta página. O elija / suelte un archivo.',
+    importBtn: 'importar', imported: 'Importado: {w}', importedCurl: 'Petición cargada en el editor.',
+    exportTitle: 'Exportar', withSecrets: 'incluir los valores secretos (variables secretas, tokens, contraseñas)', exportWs: 'todo: colecciones, entornos, historial (archivo de esta página)', exportCol: 'Postman v2.1', exportEnv: 'entorno de Postman', curlCur: 'petición actual en curl',
+    envTitle: 'Variables', globals: 'globales', addEnv: '+ entorno', envName: 'nombre', dupEnv: 'duplicar', delEnv: 'eliminar',
+    varsHelp: 'Use {{nombre}} en la URL, los parámetros, las cabeceras, el cuerpo y la auth. Prioridad: entorno > colección > globales. Dinámicas: {{$uuid}}, {{$timestamp}}, {{$isoTimestamp}}, {{$randomInt}}, {{$randomEmail}}. 🔒 = secreto: oculto en pantalla, vaciado al exportar.',
+    colTitle: 'Colección', folderTitle: 'Carpeta', name: 'nombre', vars: 'variables', auth: 'auth', notes: 'notas',
+    saveAsTitle: 'Guardar en…', saveBtn: 'guardar', newCol: 'nueva colección',
+    storeSaved: 'Guardado en {p}', storeLoaded: 'Cargado desde {p}', storeEmpty: 'El archivo del puente está vacío.', storeReplace: '¿Reemplazar sus colecciones y entornos por los del archivo del puente?',
+    quota: 'Almacenamiento del navegador lleno: el historial se ha acortado.', warn: 'atención',
+    missing: 'variables desconocidas: {v}', resolvedLabel: 'enviada:',
+    agoS: 'ahora mismo', agoM: 'hace {n} min', agoH: 'hace {n} h', agoD: 'hace {n} d',
+  },
+}[lang];
+
+const btn = 'border border-terminal-green/50 text-terminal-green hover:bg-terminal-green/10 rounded px-2 py-0.5 font-mono text-xs transition-colors disabled:opacity-40';
+const field = 'bg-transparent border border-terminal-green/30 rounded px-2 py-1 text-terminal-green font-mono text-sm focus:outline-none focus:border-terminal-green';
+const code = 'bg-black/40 border border-terminal-green/20 rounded px-2 py-0.5 text-terminal-cyan';
+const secPage = lang === 'fr' ? '/api/securite' : `/${lang}/api/securite`;
+const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-terminal-dim hover:text-terminal-green';
+---
+
+<div id="api" data-lang={lang} data-t={JSON.stringify(S)} class="font-mono text-sm">
+  <!-- connection: direct (fetch) or the local bridge -->
+  <section id="api-conn" class="border border-terminal-green/30 rounded px-3 py-2 mb-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span id="api-mode" class="font-bold"></span>
+      <span id="api-mode-note" class="text-terminal-dim text-xs"></span>
+      <span class="ml-auto flex gap-2">
+        <button id="api-conn-toggle" class={btn} type="button">{S.connectBtn}</button>
+        <button id="api-disconnect" class={btn} type="button" hidden>{S.disconnect}</button>
+      </span>
+    </div>
+    <div id="api-conn-detail" class="mt-3" hidden>
+      <h2 class="text-terminal-green font-bold mb-2">{S.connectTitle}</h2>
+      <p id="api-conn-error" class="text-terminal-red mb-2" hidden></p>
+      <ol class="list-decimal ml-5 space-y-2 text-terminal-white">
+        <li>{S.step1} <a href={`/api/api-bridge.py?v=${bridgeHash}`} download="api-bridge.py" class="text-terminal-cyan underline">api-bridge.py</a> {S.step1b}</li>
+        <li>{S.step2} <code class={code}>python3 api-bridge.py</code> <span class="text-terminal-dim">· <code class={code}>--port 8796</code> <code class={code}>--no-store</code> <code class={code}>--origin http://localhost:4321</code></span></li>
+        <li>{S.step3}</li>
+      </ol>
+      <form id="api-conn-form" class="flex flex-wrap items-end gap-3 mt-3">
+        <label class="flex flex-col gap-1 text-terminal-dim text-xs">{S.address}<input id="api-addr" class={field} value="127.0.0.1:8796" autocomplete="off" /></label>
+        <label class="flex flex-col gap-1 text-terminal-dim text-xs grow">{S.token}<input id="api-token" class={field} type="password" autocomplete="off" spellcheck="false" /></label>
+        <button class={btn + ' py-1 text-sm'} type="submit">{S.connect}</button>
+      </form>
+      <p class="text-terminal-dim text-xs mt-3">{S.why}</p>
+      <p class="text-terminal-dim text-xs mt-1">🔒 {S.security} <a href={secPage} class="text-terminal-cyan underline">{S.secMore}</a></p>
+      <p class="text-terminal-dim text-xs mt-1">{S.browser}</p>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] gap-3">
+    <!-- sidebar: collections and history -->
+    <aside class="border border-terminal-green/30 rounded p-2 min-w-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto lg:sticky lg:top-2 self-start">
+      <div class="flex gap-1 mb-2">
+        <button data-side="cols" class={tab} type="button">{S.collections}</button>
+        <button data-side="hist" class={tab} type="button">{S.history}</button>
+      </div>
+      <div id="api-side-cols">
+        <div class="flex flex-wrap gap-1 mb-2">
+          <button id="api-new-col" class={btn} type="button">{S.newCollection}</button>
+          <button id="api-import" class={btn} type="button">{S.importLbl}</button>
+          <button id="api-export" class={btn} type="button">{S.exportLbl}</button>
+          <button id="api-store-save" class={btn} type="button" title={S.bridgeSaveT} hidden>{S.bridgeSave}</button>
+          <button id="api-store-load" class={btn} type="button" title={S.bridgeLoadT} hidden>{S.bridgeLoad}</button>
+        </div>
+        <input id="api-tree-filter" class={`${field} w-full text-xs mb-2`} placeholder={S.search} autocomplete="off" spellcheck="false" />
+        <div id="api-tree" class="text-xs"></div>
+      </div>
+      <div id="api-side-hist" hidden>
+        <div class="flex gap-1 mb-2 items-center">
+          <input id="api-hist-filter" class={`${field} grow text-xs`} placeholder={S.search} autocomplete="off" spellcheck="false" />
+          <button id="api-hist-clear" class={btn} type="button">{S.clearHistory}</button>
+        </div>
+        <div id="api-hist" class="text-xs"></div>
+      </div>
+    </aside>
+
+    <!-- editor and answer -->
+    <div class="min-w-0 space-y-3">
+      <section class="border border-terminal-green/30 rounded p-2 space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <input id="api-name" class={`${field} text-xs min-w-[12rem] grow`} placeholder={S.namePh} autocomplete="off" spellcheck="false" />
+          <span id="api-where" class="text-terminal-dim"></span>
+          <button id="api-save" class={btn} type="button" title="Ctrl/⌘ + S">{S.saveTo}</button>
+          <button id="api-new" class={btn} type="button">{S.newReq}</button>
+          <span class="ml-auto flex items-center gap-1 text-terminal-dim">{S.env}
+            <select id="api-env" class={`${field} text-xs py-0.5`}></select>
+            <button id="api-vars" class={btn} type="button">{S.manageEnv}</button>
+          </span>
+        </div>
+        <form id="api-line" class="flex gap-2">
+          <select id="api-method" class={`${field} font-bold`} aria-label="method">
+            {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => <option value={m}>{m}</option>)}
+            <option value="WS">WS</option>
+          </select>
+          <input id="api-url" class={`${field} grow min-w-0`} placeholder="https://api.example.com/v1/items?limit=10  ·  {{base_url}}/items  ·  curl …" autocomplete="off" spellcheck="false" />
+          <button id="api-send" class={`${btn} text-sm px-4 py-1 font-bold border-terminal-green`} type="submit" title="Ctrl/⌘ + Enter">{S.send}</button>
+        </form>
+        <p id="api-resolved" class="text-terminal-dim text-xs break-all" hidden></p>
+        <nav id="api-tabs" class="flex flex-wrap gap-1 border-b border-terminal-green/20">
+          <button data-tab="params" class={tab} type="button">{S.tParams}<span data-n></span></button>
+          <button data-tab="headers" class={tab} type="button">{S.tHeaders}<span data-n></span></button>
+          <button data-tab="body" class={tab} type="button">{S.tBody}<span data-n></span></button>
+          <button data-tab="auth" class={tab} type="button">{S.tAuth}<span data-n></span></button>
+          <button data-tab="settings" class={tab} type="button">{S.tSettings}</button>
+          <button data-tab="doc" class={tab} type="button">{S.tDoc}<span data-n></span></button>
+        </nav>
+        <div id="api-panel" class="min-h-[6rem]"></div>
+      </section>
+
+      <section id="api-resp" class="border border-terminal-green/30 rounded p-2">
+        <p class="text-terminal-dim text-xs">{S.noResponse}</p>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="api-dlg" class="bg-terminal-bg text-terminal-white border border-terminal-green/50 rounded p-0 w-[min(56rem,95vw)] max-h-[90vh] backdrop:bg-black/60">
+    <div class="flex items-center justify-between px-3 py-2 border-b border-terminal-green/30">
+      <h2 id="api-dlg-title" class="text-terminal-green font-bold"></h2>
+      <button id="api-dlg-close" class={btn} type="button">✕ {S.close}</button>
+    </div>
+    <div id="api-dlg-body" class="p-3 overflow-auto max-h-[calc(90vh-3rem)] text-sm"></div>
+  </dialog>
+</div>
+
+<style is:global>
+  #api .api-tab.on { color: var(--t-green); border-color: var(--t-green); }
+  #api .j-key { color: var(--t-cyan); }
+  #api .j-str { color: var(--t-yellow); }
+  #api .j-num { color: var(--t-blue); }
+  #api .j-bool, #api .j-null { color: var(--t-red); }
+  #api .j-n { display: none; }
+  #api .m-GET { color: var(--t-green); } #api .m-POST { color: var(--t-yellow); } #api .m-PUT, #api .m-PATCH { color: var(--t-blue); }
+  #api .m-DELETE { color: var(--t-red); } #api .m-WS { color: var(--t-cyan); } #api .m-HEAD, #api .m-OPTIONS { color: var(--t-gray); }
+  #api .tree-row .acts { visibility: hidden; }
+  #api .tree-row:hover .acts, #api .tree-row:focus-within .acts { visibility: visible; }
+  #api .tree-row.cur { background: color-mix(in srgb, var(--t-green) 14%, transparent); }
+  #api textarea { tab-size: 2; }
+  #api .bar { height: 0.7rem; border-radius: 2px; }
+  #api-dlg { color: var(--t-white); }
+</style>
+
+<script>
+  import {
+    clone, countReqs, emptyWorkspace, escapeHtml, findItem, fmtMs, fmtSize, fromUtf8, loadWorkspace, mask, newCollection, newReq, paramsFromUrl,
+    resolve, saveWorkspace, scopeOf, uid, urlWithParams, walk, HISTORY_MAX, type Auth, type Collection, type Env, type Folder, type Item, type KV, type Part, type Req, type Workspace,
+  } from '../lib/apiModel';
+  import { parseCurl, toCurl } from '../lib/apiCurl';
+  import { envToPostman, importText, toPostman, workspaceExport } from '../lib/apiImport';
+  import {
+    bridgeInfo, direct, effectiveAuth, loadBridge, loadStore, prepare, saveBridge, saveStore, viaBridge, wsBridge, wsDirect, BridgeError, SendFailure,
+    type Answer, type Bridge, type BridgeInfo, type Files, type Prepared, type WsClient,
+  } from '../lib/apiSend';
+  import { hexDump, jsonHtml, jsonPath, kindOf, prettyMarkup, statusClass } from '../lib/apiView';
+
+  const root = document.getElementById('api')!;
+  const T: Record<string, string> = JSON.parse(root.dataset.t!);
+  const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
+  const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+  const esc = escapeHtml;
+  const BTN = 'border border-terminal-green/50 text-terminal-green hover:bg-terminal-green/10 rounded px-2 py-0.5 font-mono text-xs transition-colors disabled:opacity-40';
+  const FIELD = 'bg-transparent border border-terminal-green/30 rounded px-2 py-1 text-terminal-green font-mono text-sm focus:outline-none focus:border-terminal-green';
+
+  // ── state ──
+  let W: Workspace = loadWorkspace();
+  let cur: Req = W.draft ? W.draft : newReq({ name: '', url: '' });
+  let home: { col: string; id: string } | null = W.draftFrom ?? null;
+  if (home && !findItem(W, home.col, home.id)) home = null;
+  if (home) cur = findItem(W, home.col, home.id)!.item as Req;
+  const files: Files = new Map();
+  let bridge: Bridge | null = null, info: BridgeInfo | null = null;
+  let tabName = 'params', side = 'cols';
+  let answer: Answer | null = null, prepared: Prepared | null = null, failure: SendFailure | null = null;
+  let respTab = 'body', bodyView: 'pretty' | 'raw' | 'preview' = 'pretty', filter = '';
+  let inflight: AbortController | null = null, seq = 0;
+  let ws: WsClient | null = null, wsLog: { dir: 'in' | 'out' | 'sys'; kind: string; data: string; at: number }[] = [], wsState = '';
+
+  let saveTimer = 0;
+  function persist(now = false) {
+    W.draft = home ? undefined : cur;
+    W.draftFrom = home;
+    clearTimeout(saveTimer);
+    const go = () => saveWorkspace(W, () => toast(T.quota));
+    if (now) go(); else saveTimer = window.setTimeout(go, 300);
+  }
+  function ctx(): { col: Collection | null; path: Folder[] } {
+    if (!home) return { col: null, path: [] };
+    const f = findItem(W, home.col, home.id);
+    return f ? { col: f.col, path: f.path } : { col: null, path: [] };
+  }
+  const scope = () => scopeOf(W, ctx().col);
+
+  function toast(msg: string, bad = false) {
+    const d = document.createElement('div');
+    d.className = `fixed bottom-14 right-3 z-50 text-xs border rounded px-3 py-2 bg-terminal-bg ${bad ? 'border-terminal-red text-terminal-red' : 'border-terminal-green text-terminal-green'}`;
+    d.textContent = msg;
+    document.body.append(d);
+    setTimeout(() => d.remove(), bad ? 6000 : 2500);
+  }
+  async function copy(text: string, btn?: HTMLElement) {
+    try { await navigator.clipboard.writeText(text); if (btn) { const o = btn.textContent; btn.textContent = T.copied; setTimeout(() => (btn.textContent = o), 1200); } }
+    catch { toast('clipboard refused', true); }
+  }
+  function download(name: string, data: string | Uint8Array, type = 'application/json') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data as BlobPart], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'export';
+
+  // ── connection ──
+  function showConn() {
+    const on = !!bridge && !!info;
+    const mode = $('api-mode');
+    mode.textContent = on ? `● ${T.modeBridge} ${bridge!.base.replace('http://', '')} · v${info!.version}` : `○ ${T.modeDirect}`;
+    mode.className = `font-bold ${on ? 'text-terminal-green' : 'text-terminal-yellow'}`;
+    $('api-mode-note').textContent = on ? (info!.store ? `💾 ${info!.store}` : '') : T.modeDirectNote;
+    $('api-disconnect').hidden = !on;
+    $('api-conn-toggle').hidden = on;
+    $('api-store-save').hidden = $('api-store-load').hidden = !(on && info!.store);
+    if (on) $('api-conn-detail').hidden = true;
+  }
+  function connError(msg: string) {
+    const e = $('api-conn-error');
+    e.textContent = msg; e.hidden = !msg;
+    if (msg) $('api-conn-detail').hidden = false;
+  }
+  async function connect(b: Bridge) {
+    connError('');
+    try {
+      info = await bridgeInfo(b);
+      bridge = b;
+      saveBridge(b);
+    } catch (e) {
+      bridge = info = null;
+      connError(e instanceof BridgeError && e.status === 401 ? T.badToken : fmt(T.unreachable, { a: b.base.replace('http://', '') }));
+    }
+    showConn();
+    renderPanel();
+  }
+  $('api-conn-toggle').addEventListener('click', () => { const d = $('api-conn-detail'); d.hidden = !d.hidden; });
+  $('api-disconnect').addEventListener('click', () => { bridge = info = null; saveBridge(null); showConn(); renderPanel(); });
+  $('api-conn-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const a = ($('api-addr') as HTMLInputElement).value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const t = ($('api-token') as HTMLInputElement).value.trim();
+    if (a && t) connect({ base: `http://${a}`, token: t });
+  });
+
+  // ── the bridge's file ──
+  $('api-store-save').addEventListener('click', async () => {
+    if (!bridge) return;
+    try { const r = await saveStore(bridge, workspaceExport(W)); toast(fmt(T.storeSaved, { p: r.path })); }
+    catch (e) { toast((e as Error).message, true); }
+  });
+  $('api-store-load').addEventListener('click', async () => {
+    if (!bridge) return;
+    try {
+      const r = await loadStore(bridge);
+      if (!r.data?.workspace) { toast(T.storeEmpty); return; }
+      if (!confirm(T.storeReplace)) return;
+      const ws = r.data.workspace as Workspace;
+      W = { ...emptyWorkspace(), ...ws, history: ws.history ?? W.history, v: 1 };
+      home = null; cur = newReq();
+      persist(true); renderAll();
+      toast(fmt(T.storeLoaded, { p: r.path }));
+    } catch (e) { toast((e as Error).message, true); }
+  });
+
+  // ── sidebar: collections tree ──
+  const methodTag = (m: string) => `<span class="m-${esc(m)} font-bold inline-block w-[3.2rem] shrink-0">${esc(m === 'DELETE' ? 'DEL' : m === 'OPTIONS' ? 'OPT' : m)}</span>`;
+  function act(a: string, title: string, label: string) { return `<button type="button" data-act="${a}" title="${esc(title)}" class="px-0.5 text-terminal-dim hover:text-terminal-green">${label}</button>`; }
+  function renderTree() {
+    const q = ($('api-tree-filter') as HTMLInputElement).value.trim().toLowerCase();
+    const match = (it: Item): boolean => !q || it.name.toLowerCase().includes(q) || (it.kind === 'req' ? it.url.toLowerCase().includes(q) : it.items.some(match));
+    const rows: string[] = [];
+    const item = (c: Collection, it: Item, depth: number) => {
+      if (!match(it)) return;
+      const pad = `style="padding-left:${depth * 0.8 + 0.2}rem"`;
+      if (it.kind === 'folder') {
+        const open = it.open || !!q;
+        rows.push(`<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer" data-col="${c.id}" data-id="${it.id}" data-k="folder" ${pad}>
+          <span class="text-terminal-dim">${open ? '▾' : '▸'}</span><span class="text-terminal-yellow">📁</span><span class="truncate grow">${esc(it.name)}</span>
+          <span class="acts flex">${act('add-req', T.addReq, '＋')}${act('add-folder', T.addFolder, '📁')}${act('settings', T.settings, '⚙')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
+        if (open) for (const x of it.items) item(c, x, depth + 1);
+      } else {
+        const on = home?.id === it.id;
+        rows.push(`<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer ${on ? 'cur' : ''}" data-col="${c.id}" data-id="${it.id}" data-k="req" ${pad} title="${esc(it.url)}">
+          ${methodTag(it.method)}<span class="truncate grow">${esc(it.name || it.url || '—')}</span>
+          <span class="acts flex">${act('dup', T.dup, '⧉')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
+      }
+    };
+    for (const c of W.collections) {
+      if (q && !c.items.some(match) && !c.name.toLowerCase().includes(q)) continue;
+      const open = c.open || !!q;
+      rows.push(`<div class="tree-row flex items-center gap-1 py-1 rounded cursor-pointer font-bold" data-col="${c.id}" data-k="col">
+        <span class="text-terminal-dim">${open ? '▾' : '▸'}</span><span class="truncate grow text-terminal-green">${esc(c.name)}</span><span class="text-terminal-dim font-normal">${countReqs(c.items)}</span>
+        <span class="acts flex font-normal">${act('add-req', T.addReq, '＋')}${act('add-folder', T.addFolder, '📁')}${act('settings', T.settings, '⚙')}${act('export', T.exportPm, '⇧')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
+      if (open) for (const it of c.items) item(c, it, 1);
+    }
+    $('api-tree').innerHTML = rows.join('') || `<p class="text-terminal-dim">—</p>`;
+  }
+  $('api-tree-filter').addEventListener('input', renderTree);
+  $('api-tree').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const row = t.closest<HTMLElement>('.tree-row');
+    if (!row) return;
+    const col = W.collections.find((c) => c.id === row.dataset.col)!;
+    const k = row.dataset.k!;
+    const found = k === 'col' ? null : findItem(W, col.id, row.dataset.id!);
+    const target: Collection | Item = k === 'col' ? col : found!.item;
+    const a = t.closest<HTMLElement>('[data-act]')?.dataset.act;
+    const children = k === 'col' ? col.items : (target as Folder).items;
+    if (!a) {
+      if (k === 'req') openReq(col.id, target.id);
+      else { (target as Folder | Collection).open = !(target as Folder | Collection).open; persist(); renderTree(); }
+      return;
+    }
+    switch (a) {
+      case 'add-req': {
+        const r = newReq({ name: T.newReqName });
+        children.push(r); (target as Folder | Collection).open = true;
+        openReq(col.id, r.id); break;
+      }
+      case 'add-folder': {
+        const n = prompt(T.promptName, T.newFolderName); if (!n) return;
+        children.push({ kind: 'folder', id: uid(), name: n, items: [], open: true }); (target as Folder | Collection).open = true;
+        break;
+      }
+      case 'rename': { const n = prompt(T.promptName, target.name); if (!n) return; target.name = n; if (home?.id === target.id) $<HTMLInputElement>('api-name').value = n; break; }
+      case 'del': {
+        if (!confirm(fmt(T.confirmDelete, { n: target.name }))) return;
+        if (k === 'col') { W.collections = W.collections.filter((c) => c.id !== col.id); if (home?.col === col.id) detach(); }
+        else {
+          const p = found!.parent; p.splice(p.indexOf(found!.item), 1);
+          let gone = false; if (home) { if (home.id === target.id) gone = true; else if (target.kind === 'folder') walk(target.items, (x) => { if (x.id === home!.id) gone = true; }); }
+          if (gone) detach();
+        }
+        break;
+      }
+      case 'dup': { const c2 = clone(target as Req); c2.id = uid(); c2.name += ' (2)'; found!.parent.splice(found!.parent.indexOf(found!.item) + 1, 0, c2); openReq(col.id, c2.id); break; }
+      case 'settings': openSettings(col, k === 'col' ? null : (target as Folder)); break;
+      case 'export': download(`${slug(col.name)}.postman_collection.json`, JSON.stringify(toPostman(col, false), null, 2)); break;
+    }
+    persist(); renderTree();
+  });
+  /** the request in the editor no longer belongs to a collection: it becomes an unsaved copy */
+  function detach() { cur = clone(cur); cur.id = uid(); home = null; renderEditor(); }
+  function openReq(col: string, id: string) {
+    const f = findItem(W, col, id);
+    if (!f || f.item.kind !== 'req') return;
+    cur = f.item; home = { col, id };
+    answer = null; failure = null; prepared = null; filter = '';
+    persist(); renderAll();
+  }
+
+  // ── sidebar: history ──
+  function ago(t: number) {
+    const s = (Date.now() - t) / 1000;
+    return s < 60 ? T.agoS : s < 3600 ? fmt(T.agoM, { n: Math.floor(s / 60) }) : s < 86400 ? fmt(T.agoH, { n: Math.floor(s / 3600) }) : fmt(T.agoD, { n: Math.floor(s / 86400) });
+  }
+  function renderHist() {
+    const q = $<HTMLInputElement>('api-hist-filter').value.trim().toLowerCase();
+    const list = W.history.filter((h) => !q || h.req.url.toLowerCase().includes(q) || h.req.method.toLowerCase() === q);
+    $('api-hist').innerHTML = list.length ? list.map((h) => `<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer" data-at="${h.at}" title="${esc(h.req.url)}">
+      ${methodTag(h.req.method)}<span class="${h.error ? 'text-terminal-red' : statusClass(h.status)} w-8 shrink-0">${h.error ? '✗' : h.status || '—'}</span>
+      <span class="truncate grow">${esc(h.req.url.replace(/^https?:\/\//, ''))}</span><span class="text-terminal-dim shrink-0">${esc(ago(h.at))}</span></div>`).join('')
+      : `<p class="text-terminal-dim">${esc(T.noHistory)}</p>`;
+  }
+  $('api-hist-filter').addEventListener('input', renderHist);
+  $('api-hist').addEventListener('click', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('[data-at]');
+    const h = row && W.history.find((x) => String(x.at) === row.dataset.at);
+    if (!h) return;
+    cur = clone(h.req); cur.id = uid(); home = null;
+    persist(); renderAll();
+  });
+  $('api-hist-clear').addEventListener('click', () => { W.history = []; persist(); renderHist(); });
+  document.querySelectorAll<HTMLElement>('[data-side]').forEach((b) => b.addEventListener('click', () => { side = b.dataset.side!; renderSide(); }));
+  function renderSide() {
+    document.querySelectorAll<HTMLElement>('[data-side]').forEach((b) => b.classList.toggle('on', b.dataset.side === side));
+    $('api-side-cols').hidden = side !== 'cols';
+    $('api-side-hist').hidden = side !== 'hist';
+    if (side === 'hist') renderHist(); else renderTree();
+  }
+  $('api-new-col').addEventListener('click', () => {
+    const n = prompt(T.promptName, T.newColName); if (!n) return;
+    W.collections.push(newCollection(n)); persist(); renderTree();
+  });
+
+  // ── editor ──
+  function renderEnv() {
+    const sel = $<HTMLSelectElement>('api-env');
+    sel.innerHTML = `<option value="">${esc(T.noEnv)}</option>` + W.envs.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
+    sel.value = W.envs.some((e) => e.id === W.activeEnv) ? W.activeEnv : '';
+  }
+  $('api-env').addEventListener('change', () => { W.activeEnv = $<HTMLSelectElement>('api-env').value; persist(); renderResolved(); renderPanel(); });
+
+  function renderWhere() {
+    const c = ctx();
+    const w = $('api-where');
+    if (home && c.col) {
+      w.innerHTML = `${esc(T.savedIn)} <span class="text-terminal-green">${esc([c.col.name, ...c.path.map((f) => f.name)].join(' › '))}</span>`;
+      w.title = T.autosave;
+      $('api-save').hidden = true;
+    } else { w.textContent = `● ${T.unsaved}`; w.title = ''; $('api-save').hidden = false; }
+  }
+  function renderEditor() {
+    $<HTMLInputElement>('api-name').value = cur.name;
+    $<HTMLSelectElement>('api-method').value = cur.method;
+    $<HTMLSelectElement>('api-method').className = `${FIELD} font-bold m-${cur.method}`;
+    $<HTMLInputElement>('api-url').value = cur.url;
+    $('api-send').textContent = cur.method === 'WS' ? (ws ? T.wsDisconnect : T.wsConnect) : inflight ? T.cancel : T.send;
+    renderWhere();
+    renderResolved();
+    renderPanel();
+    renderResp();
+  }
+  function renderAll() { renderEnv(); renderSide(); renderEditor(); }
+
+  /** the URL as it will be sent, secrets masked, unknown variables in red */
+  function renderResolved() {
+    const p = $('api-resolved');
+    if (!cur.url.includes('{{')) { p.hidden = true; return; }
+    const missing = new Set<string>(), secrets = new Set<string>();
+    const u = resolve(cur.url, scope(), missing, secrets);
+    p.hidden = false;
+    p.innerHTML = `${esc(T.resolvedLabel)} <span class="text-terminal-cyan">${esc(mask(u, secrets))}</span>` + (missing.size ? ` <span class="text-terminal-red">· ${esc(fmt(T.missing, { v: [...missing].map((m) => `{{${m}}}`).join(', ') }))}</span>` : '');
+  }
+  const changed = () => { persist(); renderTabCounts(); if (home) renderTree(); };
+
+  $('api-name').addEventListener('input', () => { cur.name = $<HTMLInputElement>('api-name').value; changed(); });
+  $('api-method').addEventListener('change', () => {
+    const was = cur.method;
+    cur.method = $<HTMLSelectElement>('api-method').value;
+    if ((was === 'WS') !== (cur.method === 'WS')) {
+      if (cur.method === 'WS') cur.url = cur.url.replace(/^http(s?):/, 'ws$1:'); else cur.url = cur.url.replace(/^ws(s?):/, 'http$1:');
+      if (ws) { ws.close(); ws = null; }
+    }
+    if (cur.method === 'WS' && !['headers', 'params', 'doc'].includes(tabName)) tabName = 'headers';
+    changed(); renderEditor();
+  });
+  $('api-url').addEventListener('input', () => {
+    cur.url = $<HTMLInputElement>('api-url').value;
+    cur.params = paramsFromUrl(cur.url, cur.params);
+    changed(); renderResolved();
+    if (tabName === 'params') renderPanel();
+  });
+  // a pasted curl command becomes the request
+  $('api-url').addEventListener('paste', (e) => {
+    const t = e.clipboardData?.getData('text') ?? '';
+    if (!/^\s*curl(\.exe)?\s/i.test(t)) return;
+    e.preventDefault();
+    try { loadCurl(t); } catch (err) { toast((err as Error).message, true); }
+  });
+  function loadCurl(text: string) {
+    const r = parseCurl(text);
+    if (home) { cur = r.req; home = null; } else { r.req.id = cur.id; cur = r.req; }
+    for (const w of r.warnings) toast(w);
+    persist(); renderEditor(); renderTree();
+  }
+  $('api-new').addEventListener('click', () => { cur = newReq(); home = null; answer = null; failure = null; persist(); renderEditor(); renderTree(); $('api-url').focus(); });
+  $('api-save').addEventListener('click', saveAs);
+  $('api-line').addEventListener('submit', (e) => { e.preventDefault(); go(); });
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    if (e.key === 'Enter' && !(e.target as HTMLElement).closest('#api-ws-msg') && !(e.target as HTMLElement).closest('dialog')) { e.preventDefault(); go(); }
+    if (e.key === 's' && !home && !(e.target as HTMLElement).closest('dialog')) { e.preventDefault(); saveAs(); }
+  });
+
+  // tabs
+  document.querySelectorAll<HTMLElement>('#api-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { tabName = b.dataset.tab!; renderPanel(); }));
+  function renderTabCounts() {
+    const n: Record<string, string> = {
+      params: cur.params.filter((p) => p.on).length ? ` (${cur.params.filter((p) => p.on).length})` : '',
+      headers: cur.headers.filter((p) => p.on).length ? ` (${cur.headers.filter((p) => p.on).length})` : '',
+      body: cur.body.mode !== 'none' ? ' ●' : '',
+      auth: cur.auth.type !== 'none' && cur.auth.type !== 'inherit' ? ' ●' : '',
+      doc: cur.doc ? ' ●' : '',
+    };
+    document.querySelectorAll<HTMLElement>('#api-tabs [data-tab]').forEach((b) => {
+      const t = b.dataset.tab!;
+      b.classList.toggle('on', t === tabName);
+      b.hidden = cur.method === 'WS' && (t === 'body' || t === 'auth');
+      const s = b.querySelector('[data-n]'); if (s) s.textContent = n[t] ?? '';
+    });
+  }
+
+  // ── key / value tables ──
+  interface KvOpts { secretToggle?: boolean; parts?: boolean; onChange: () => void; keyPh?: string }
+  function kvTable(host: HTMLElement, list: KV[], o: KvOpts) {
+    const draw = (focus?: { i: number; f: string; s: number | null }) => {
+      const row = (x: KV | null, i: number) => {
+        const p = x as Part | null;
+        const val = p?.file
+          ? `<button type="button" data-f="pick" class="${BTN} grow text-left truncate">${p.fid && files.has(p.fid) ? '📎 ' + esc(files.get(p.fid)!.name) : p.fname ? `📎 ${esc(p.fname)} <span class="text-terminal-yellow">(${esc(T.fileMissing)})</span>` : esc(T.chooseFile)}</button><input type="file" data-f="file" hidden />`
+          : `<input data-f="v" class="${FIELD} text-xs grow min-w-0" type="${x?.secret ? 'password' : 'text'}" value="${esc(x?.v ?? '')}" placeholder="${esc(T.value)}" autocomplete="off" spellcheck="false" />`;
+        return `<div class="flex gap-1 items-center mb-1" data-i="${i}">
+          <input type="checkbox" data-f="on" ${x ? (x.on ? 'checked' : '') : 'disabled'} class="accent-[var(--t-green)]" />
+          <input data-f="k" class="${FIELD} text-xs w-[32%] min-w-0" value="${esc(x?.k ?? '')}" placeholder="${esc(o.keyPh ?? T.key)}" autocomplete="off" spellcheck="false" />
+          ${val}
+          ${x && o.parts ? `<button type="button" data-f="kind" class="${BTN}" title="${esc(T.file)}">${p!.file ? '📎' : 'Aa'}</button>` : ''}
+          ${x && x.secret && !p?.file ? `<button type="button" data-f="eye" class="${BTN}" title="${esc(T.show)}">👁</button>` : ''}
+          ${x && o.secretToggle ? `<button type="button" data-f="secret" class="${BTN} ${x.secret ? 'border-terminal-yellow text-terminal-yellow' : 'opacity-50'}" title="${esc(T.secret)}">🔒</button>` : ''}
+          ${x ? `<button type="button" data-f="del" class="${BTN}" title="${esc(T.del)}">✕</button>` : '<span class="w-6"></span>'}
+        </div>`;
+      };
+      host.innerHTML = list.map((x, i) => row(x, i)).join('') + row(null, list.length);
+      if (focus) {
+        const el = host.querySelector<HTMLInputElement>(`[data-i="${focus.i}"] [data-f="${focus.f}"]`);
+        if (el) { el.focus(); if (focus.s !== null) el.setSelectionRange(focus.s, focus.s); }
+      }
+    };
+    host.oninput = (e) => {
+      const t = e.target as HTMLInputElement;
+      const f = t.dataset.f!, i = +t.closest<HTMLElement>('[data-i]')!.dataset.i!;
+      if (f !== 'k' && f !== 'v') return;
+      if (i === list.length) { list.push({ k: '', v: '', on: true }); list[i][f] = t.value; draw({ i, f, s: t.selectionStart }); }
+      else list[i][f] = t.value;
+      o.onChange();
+    };
+    host.onchange = (e) => {
+      const t = e.target as HTMLInputElement;
+      const i = +t.closest<HTMLElement>('[data-i]')!.dataset.i!;
+      if (t.dataset.f === 'on') { list[i].on = t.checked; o.onChange(); }
+      if (t.dataset.f === 'file' && t.files?.[0]) {
+        const p = list[i] as Part;
+        p.fid ||= uid(); files.set(p.fid, t.files[0]); p.fname = t.files[0].name;
+        o.onChange(); draw();
+      }
+    };
+    host.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-f]');
+      if (!b) return;
+      const r = b.closest<HTMLElement>('[data-i]')!;
+      const i = +r.dataset.i!;
+      switch (b.dataset.f) {
+        case 'del': list.splice(i, 1); break;
+        case 'secret': list[i].secret = !list[i].secret; break;
+        case 'eye': { const inp = r.querySelector<HTMLInputElement>('[data-f="v"]')!; inp.type = inp.type === 'password' ? 'text' : 'password'; return; }
+        case 'kind': { const p = list[i] as Part; p.file = !p.file; if (!p.file) { delete p.fid; delete p.fname; } break; }
+        case 'pick': r.querySelector<HTMLInputElement>('[data-f="file"]')!.click(); return;
+      }
+      o.onChange(); draw();
+    };
+    draw();
+  }
+
+  // secret inputs with a 👁 button
+  const secretInput = (id: string, v: string, ph = '') => `<span class="flex gap-1 grow"><input id="${id}" type="password" class="${FIELD} text-xs grow min-w-0" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false" /><button type="button" data-eye="${id}" class="${BTN}" title="${esc(T.show)}">👁</button></span>`;
+  const plainInput = (id: string, v: string, ph = '') => `<input id="${id}" class="${FIELD} text-xs grow min-w-0" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false" />`;
+  const labelled = (label: string, input: string) => `<label class="flex items-center gap-2 mb-1"><span class="text-terminal-dim text-xs w-40 shrink-0">${esc(label)}</span>${input}</label>`;
+
+  /** an auth editor (requests, folders, collections) */
+  function authEditor(host: HTMLElement, a: Auth, opts: { inherit: boolean; inheritInfo?: string; onChange: () => void }) {
+    const P = 'au-' + uid();
+    const types: Auth['type'][] = [...(opts.inherit ? ['inherit' as const] : []), 'none', 'bearer', 'basic', 'apikey', 'sigv4'];
+    const fields = () => {
+      switch (a.type) {
+        case 'inherit': return `<p class="text-terminal-dim text-xs">${esc(opts.inheritInfo ?? '')}</p>`;
+        case 'bearer': return labelled(T.aToken, secretInput(`${P}-token`, a.token ?? '', '{{token}}')) + labelled(T.aPrefix, plainInput(`${P}-prefix`, a.prefix ?? '', 'Bearer'));
+        case 'basic': return labelled(T.aUser, plainInput(`${P}-user`, a.user ?? '')) + labelled(T.aPass, secretInput(`${P}-pass`, a.pass ?? ''));
+        case 'apikey': return labelled(T.aKey, plainInput(`${P}-key`, a.key ?? '', 'X-API-Key')) + labelled(T.aValue, secretInput(`${P}-value`, a.value ?? '', '{{api_key}}'))
+          + labelled(T.aIn, `<select id="${P}-in" class="${FIELD} text-xs"><option value="header" ${a.in !== 'query' ? 'selected' : ''}>${esc(T.inHeader)}</option><option value="query" ${a.in === 'query' ? 'selected' : ''}>${esc(T.inQuery)}</option></select>`);
+        case 'sigv4': return labelled(T.aAccess, plainInput(`${P}-accessKey`, a.accessKey ?? '', '{{aws_access_key_id}}')) + labelled(T.aSecret, secretInput(`${P}-secretKey`, a.secretKey ?? '', '{{aws_secret_access_key}}'))
+          + labelled(T.aSession, secretInput(`${P}-sessionToken`, a.sessionToken ?? '')) + labelled(T.aRegion, plainInput(`${P}-region`, a.region ?? '', T.auto)) + labelled(T.aService, plainInput(`${P}-service`, a.service ?? '', T.auto))
+          + `<p class="text-terminal-dim text-xs mt-1">${esc(T.sigNote)}</p>`;
+        default: return '';
+      }
+    };
+    const draw = () => {
+      host.innerHTML = `<div class="flex flex-wrap gap-1 mb-2">${types.map((t) => `<button type="button" data-auth="${t}" class="${BTN} ${a.type === t ? 'bg-terminal-green/20' : ''}">${esc(T[t])}</button>`).join('')}</div>${fields()}`;
+    };
+    host.onclick = (e) => {
+      const t = e.target as HTMLElement;
+      const ty = t.closest<HTMLElement>('[data-auth]')?.dataset.auth as Auth['type'] | undefined;
+      if (ty) { for (const k of Object.keys(a)) delete (a as any)[k]; a.type = ty; opts.onChange(); draw(); return; }
+      const eye = t.closest<HTMLElement>('[data-eye]')?.dataset.eye;
+      if (eye) { const i = document.getElementById(eye) as HTMLInputElement; i.type = i.type === 'password' ? 'text' : 'password'; }
+    };
+    host.oninput = host.onchange = (e) => {
+      const t = e.target as HTMLInputElement;
+      if (!t.id.startsWith(P + '-')) return;
+      (a as any)[t.id.slice(P.length + 1)] = t.value;
+      opts.onChange();
+    };
+    draw();
+  }
+
+  function renderPanel() {
+    renderTabCounts();
+    const host = $('api-panel');
+    host.onclick = host.oninput = host.onchange = null;
+    if (tabName === 'params') {
+      host.innerHTML = '<div></div>';
+      kvTable(host.firstElementChild as HTMLElement, cur.params, { onChange: () => { cur.url = urlWithParams(cur.url, cur.params); $<HTMLInputElement>('api-url').value = cur.url; renderResolved(); changed(); } });
+    } else if (tabName === 'headers') {
+      host.innerHTML = `${cur.method === 'WS' && !bridge ? `<p class="text-terminal-yellow text-xs mb-2">${esc(T.wsHeadersDirect)}</p>` : ''}<div></div>`;
+      kvTable(host.lastElementChild as HTMLElement, cur.headers, { onChange: changed, keyPh: 'Content-Type' });
+      if (cur.method === 'WS') {
+        host.insertAdjacentHTML('beforeend', labelled(T.wsProtocols, plainInput('api-ws-proto', (cur as any).protocols ?? '', 'graphql-ws, …')));
+        $('api-ws-proto').addEventListener('input', (e) => { (cur as any).protocols = (e.target as HTMLInputElement).value; changed(); });
+      }
+    } else if (tabName === 'body') renderBody(host);
+    else if (tabName === 'auth') {
+      const c = ctx();
+      const eff = effectiveAuth({ ...cur, auth: { type: 'inherit' } }, c.path, c.col);
+      const src = c.path.slice().reverse().find((f) => f.auth && f.auth.type !== 'inherit')?.name ?? c.col?.name;
+      const inheritInfo = c.col && eff.type !== 'none' ? fmt(T.inheritFrom, { a: T[eff.type], f: src ?? '' }) : T.inheritNone;
+      authEditor(host, cur.auth, { inherit: true, inheritInfo, onChange: changed });
+    } else if (tabName === 'settings') {
+      const s = cur.settings ?? (cur.settings = {});
+      host.innerHTML = `<label class="flex items-center gap-2 mb-2 text-xs"><span class="text-terminal-dim w-40">${esc(T.timeout)}</span><input id="api-s-timeout" type="number" min="1" max="600" class="${FIELD} text-xs w-24" value="${s.timeout ?? 30}" /></label>
+        <label class="flex items-center gap-2 mb-2 text-xs"><input id="api-s-follow" type="checkbox" ${s.follow ?? true ? 'checked' : ''} /> ${esc(T.follow)}</label>
+        <label class="flex items-center gap-2 mb-2 text-xs"><input id="api-s-verify" type="checkbox" ${s.verify ?? true ? 'checked' : ''} /> ${esc(T.verify)}</label>
+        <p class="text-terminal-dim text-xs">${esc(T.settingsNote)}</p>`;
+      host.onchange = host.oninput = () => {
+        s.timeout = Math.max(1, Math.min(600, +$<HTMLInputElement>('api-s-timeout').value || 30));
+        s.follow = $<HTMLInputElement>('api-s-follow').checked;
+        s.verify = $<HTMLInputElement>('api-s-verify').checked;
+        changed();
+      };
+    } else if (tabName === 'doc') {
+      host.innerHTML = `<textarea id="api-doc" rows="6" class="${FIELD} w-full text-xs" placeholder="${esc(T.docPh)}">${esc(cur.doc ?? '')}</textarea>`;
+      host.oninput = () => { cur.doc = $<HTMLTextAreaElement>('api-doc').value || undefined; changed(); };
+    }
+  }
+
+  function tabKey(ta: HTMLTextAreaElement) {
+    ta.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || e.shiftKey) return;
+      e.preventDefault();
+      ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  function renderBody(host: HTMLElement) {
+    const b = cur.body;
+    const modes: [typeof b.mode, string][] = [['none', T.bNone], ['json', T.bJson], ['text', T.bText], ['xml', T.bXml], ['form', T.bForm], ['multipart', T.bMultipart], ['graphql', T.bGraphql]];
+    host.innerHTML = `<div class="flex flex-wrap gap-1 mb-2 items-center">${modes.map(([m, l]) => `<button type="button" data-mode="${m}" class="${BTN} ${b.mode === m ? 'bg-terminal-green/20' : ''}">${esc(l)}</button>`).join('')}
+      ${b.mode === 'json' ? `<button type="button" id="api-beautify" class="${BTN} ml-auto">${esc(T.beautify)}</button><span id="api-json-ok" class="text-xs"></span>` : ''}</div><div id="api-body-ed"></div>`;
+    const ed = $('api-body-ed');
+    const check = () => {
+      const s = $('api-json-ok'); if (!s) return;
+      if (!b.raw.trim()) { s.textContent = ''; return; }
+      try { JSON.parse(b.raw.replace(/\{\{[^{}]*\}\}/g, '0')); s.textContent = '✓ ' + T.validJson; s.className = 'text-xs text-terminal-dim'; }
+      catch (e) { s.textContent = fmt(T.invalidJson, { e: (e as Error).message }); s.className = 'text-xs text-terminal-red'; }
+    };
+    if (b.mode === 'json' || b.mode === 'text' || b.mode === 'xml' || b.mode === 'graphql') {
+      ed.innerHTML = `<textarea id="api-raw" rows="${Math.min(24, Math.max(6, b.raw.split('\n').length + 1))}" class="${FIELD} w-full text-xs" spellcheck="false">${esc(b.raw)}</textarea>`
+        + (b.mode === 'graphql' ? `<p class="text-terminal-dim text-xs mt-1">${esc(T.gqlVars)}</p><textarea id="api-gqlvars" rows="4" class="${FIELD} w-full text-xs" spellcheck="false">${esc(b.gqlVars ?? '')}</textarea>` : '');
+      const ta = $<HTMLTextAreaElement>('api-raw');
+      tabKey(ta);
+      ta.addEventListener('input', () => { b.raw = ta.value; check(); changed(); });
+      const gv = document.getElementById('api-gqlvars') as HTMLTextAreaElement | null;
+      if (gv) { tabKey(gv); gv.addEventListener('input', () => { b.gqlVars = gv.value; changed(); }); }
+      check();
+    } else if (b.mode === 'form') kvTable(ed, b.form, { onChange: changed });
+    else if (b.mode === 'multipart') kvTable(ed, b.parts, { onChange: changed, parts: true });
+    host.onclick = (e) => {
+      const t = e.target as HTMLElement;
+      const m = t.closest<HTMLElement>('[data-mode]')?.dataset.mode as typeof b.mode | undefined;
+      if (m) {
+        // text ⇄ form: carry what can be carried
+        if (m === 'form' && !b.form.length && /^[^=&\s]+=/.test(b.raw)) b.form = b.raw.split('&').map((p) => { const i = p.indexOf('='); return { k: decodeURIComponent(p.slice(0, i)), v: decodeURIComponent(p.slice(i + 1)), on: true }; });
+        b.mode = m; changed(); renderBody(host); return;
+      }
+      if (t.id === 'api-beautify') {
+        try { b.raw = JSON.stringify(JSON.parse(b.raw), null, 2); changed(); renderBody(host); }
+        catch { /* the error is already shown */ }
+      }
+    };
+  }
+
+  // ── save to a collection ──
+  function folderOptions(): string {
+    const opts: string[] = [];
+    for (const c of W.collections) {
+      opts.push(`<option value="${c.id}|">${esc(c.name)}</option>`);
+      walk(c.items, (it, _p, path) => { if (it.kind === 'folder') opts.push(`<option value="${c.id}|${it.id}">${esc([c.name, ...path.map((f) => f.name), it.name].join(' › '))}</option>`); });
+    }
+    return opts.join('') + `<option value="__new">＋ ${esc(T.newCol)}</option>`;
+  }
+  function saveAs() {
+    if (home) return;
+    openDlg(T.saveAsTitle, `${labelled(T.name, plainInput('api-sa-name', cur.name || `${cur.method} ${cur.url.replace(/^https?:\/\//, '').split('?')[0]}`.slice(0, 60)))}
+      ${labelled(T.saveAsTitle, `<select id="api-sa-where" class="${FIELD} text-xs grow">${folderOptions()}</select>`)}
+      <div class="mt-3"><button id="api-sa-go" type="button" class="${BTN} text-sm">${esc(T.saveBtn)}</button></div>`);
+    $('api-sa-go').addEventListener('click', () => {
+      const v = $<HTMLSelectElement>('api-sa-where').value;
+      let colId: string, folderId = '';
+      if (v === '__new') { const n = prompt(T.promptName, T.newColName); if (!n) return; const c = newCollection(n); W.collections.push(c); colId = c.id; }
+      else [colId, folderId] = v.split('|');
+      const col = W.collections.find((c) => c.id === colId)!;
+      const target = folderId ? (findItem(W, colId, folderId)!.item as Folder).items : col.items;
+      const r = clone(cur); r.id = uid(); r.name = $<HTMLInputElement>('api-sa-name').value || r.url;
+      target.push(r);
+      col.open = true;
+      closeDlg();
+      openReq(colId, r.id);
+    });
+  }
+
+  // ── dialogs ──
+  const dlg = $<HTMLDialogElement>('api-dlg');
+  function openDlg(title: string, html: string) { $('api-dlg-title').textContent = title; $('api-dlg-body').innerHTML = html; if (!dlg.open) dlg.showModal(); }
+  function closeDlg() { dlg.close(); }
+  $('api-dlg-close').addEventListener('click', closeDlg);
+  dlg.addEventListener('close', () => { renderEnv(); renderTree(); renderResolved(); renderPanel(); });
+
+  function openSettings(col: Collection, folder: Folder | null) {
+    const t = folder ?? col;
+    openDlg(folder ? `${T.folderTitle} · ${folder.name}` : `${T.colTitle} · ${col.name}`,
+      `${labelled(T.name, plainInput('api-st-name', t.name))}
+      ${folder ? '' : `<h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(T.vars)}</h3><p class="text-terminal-dim text-xs mb-2">${esc(T.varsHelp)}</p><div id="api-st-vars"></div>`}
+      <h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(T.auth)}</h3><div id="api-st-auth"></div>
+      <h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(T.notes)}</h3><textarea id="api-st-doc" rows="3" class="${FIELD} w-full text-xs">${esc(t.doc ?? '')}</textarea>`);
+    $('api-st-name').addEventListener('input', (e) => { t.name = (e.target as HTMLInputElement).value; persist(); });
+    $('api-st-doc').addEventListener('input', (e) => { t.doc = (e.target as HTMLTextAreaElement).value || undefined; persist(); });
+    if (!folder) kvTable($('api-st-vars'), col.vars, { secretToggle: true, onChange: () => persist() });
+    if (folder && !folder.auth) folder.auth = { type: 'inherit' };
+    authEditor($('api-st-auth'), folder ? folder.auth! : col.auth, { inherit: !!folder, inheritInfo: T.inheritNone, onChange: () => persist() });
+  }
+
+  function openVars(sel?: string) {
+    let which = sel ?? (W.activeEnv || '__globals');
+    const draw = () => {
+      const env = W.envs.find((e) => e.id === which);
+      openDlg(T.envTitle, `<p class="text-terminal-dim text-xs mb-3">${esc(T.varsHelp)}</p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="sm:w-48 shrink-0 space-y-1">
+            <button type="button" data-env="__globals" class="${BTN} w-full text-left ${which === '__globals' ? 'bg-terminal-green/20' : ''}">🌐 ${esc(T.globals)}</button>
+            ${W.envs.map((e) => `<button type="button" data-env="${e.id}" class="${BTN} w-full text-left truncate ${which === e.id ? 'bg-terminal-green/20' : ''}">${e.id === W.activeEnv ? '● ' : ''}${esc(e.name)}</button>`).join('')}
+            <button type="button" id="api-env-add" class="${BTN} w-full">${esc(T.addEnv)}</button>
+          </div>
+          <div class="grow min-w-0">
+            ${env ? `<div class="flex flex-wrap gap-1 mb-2">${plainInput('api-env-name', env.name)}
+              <button type="button" id="api-env-dup" class="${BTN}">${esc(T.dupEnv)}</button>
+              <button type="button" id="api-env-exp" class="${BTN}">⇧ ${esc(T.exportEnv)}</button>
+              <button type="button" id="api-env-del" class="${BTN}">✕ ${esc(T.delEnv)}</button></div>` : ''}
+            <div id="api-env-vars"></div>
+          </div>
+        </div>`);
+      kvTable($('api-env-vars'), env ? env.vars : W.globals, { secretToggle: true, onChange: () => { persist(); renderResolved(); } });
+      const body = $('api-dlg-body');
+      body.onclick = (e) => {
+        const t = e.target as HTMLElement;
+        const id = t.closest<HTMLElement>('[data-env]')?.dataset.env;
+        if (id) { which = id; draw(); return; }
+        if (t.id === 'api-env-add') { const n = prompt(T.promptName, 'dev'); if (!n) return; const e2: Env = { id: uid(), name: n, vars: [] }; W.envs.push(e2); if (!W.activeEnv) W.activeEnv = e2.id; which = e2.id; persist(); draw(); }
+        if (t.id === 'api-env-dup' && env) { const e2 = clone(env); e2.id = uid(); e2.name += ' (2)'; W.envs.push(e2); which = e2.id; persist(); draw(); }
+        if (t.id === 'api-env-del' && env && confirm(fmt(T.confirmDelete, { n: env.name }))) { W.envs = W.envs.filter((x) => x.id !== env.id); if (W.activeEnv === env.id) W.activeEnv = ''; which = '__globals'; persist(); draw(); }
+        if (t.id === 'api-env-exp' && env) download(`${slug(env.name)}.postman_environment.json`, JSON.stringify(envToPostman(env, false), null, 2));
+      };
+      document.getElementById('api-env-name')?.addEventListener('input', (e) => { env!.name = (e.target as HTMLInputElement).value; persist(); });
+    };
+    draw();
+  }
+  $('api-vars').addEventListener('click', () => openVars());
+
+  function openImport() {
+    openDlg(T.importTitle, `<p class="text-terminal-dim text-xs mb-2">${esc(T.importHelp)}</p>
+      <textarea id="api-imp-text" rows="12" class="${FIELD} w-full text-xs" spellcheck="false" placeholder="curl https://… · { &quot;info&quot;: …, &quot;item&quot;: [ … ] } · openapi: 3.0.0 …"></textarea>
+      <div class="flex flex-wrap items-center gap-2 mt-2"><input id="api-imp-file" type="file" accept=".json,.yaml,.yml,.txt,.sh" class="text-xs" />
+      <button id="api-imp-go" type="button" class="${BTN} text-sm ml-auto">${esc(T.importBtn)}</button></div>
+      <div id="api-imp-out" class="text-xs mt-2"></div>`);
+    const ta = $<HTMLTextAreaElement>('api-imp-text');
+    $('api-imp-file').addEventListener('change', async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) { ta.value = await f.text(); doImport(); } });
+    ta.addEventListener('dragover', (e) => e.preventDefault());
+    ta.addEventListener('drop', async (e) => { const f = e.dataTransfer?.files?.[0]; if (f) { e.preventDefault(); ta.value = await f.text(); doImport(); } });
+    $('api-imp-go').addEventListener('click', doImport);
+    ta.focus();
+  }
+  function doImport() {
+    const out = $('api-imp-out');
+    try {
+      const r = importText($<HTMLTextAreaElement>('api-imp-text').value);
+      let what = '';
+      if (r.kind === 'curl') { loadCurl($<HTMLTextAreaElement>('api-imp-text').value); what = T.importedCurl; }
+      else if (r.kind === 'collection') { W.collections.push(r.col); what = `${r.from} · ${r.col.name} (${countReqs(r.col.items)})`; }
+      else if (r.kind === 'env') { W.envs.push(r.env); what = `${T.env} ${r.env.name} (${r.env.vars.length})`; }
+      else {
+        const ws = r.ws;
+        W.collections.push(...(ws.collections ?? []));
+        W.envs.push(...(ws.envs ?? []).filter((e) => !W.envs.some((x) => x.id === e.id)));
+        for (const g of ws.globals ?? []) if (!W.globals.some((x) => x.k === g.k)) W.globals.push(g);
+        W.history = [...(ws.history ?? []), ...W.history].sort((a, b) => b.at - a.at).slice(0, HISTORY_MAX);
+        what = `${(ws.collections ?? []).length} ${T.collections}, ${(ws.envs ?? []).length} env.`;
+      }
+      persist(true); renderEnv(); renderSide();
+      out.innerHTML = `<p class="text-terminal-green">✓ ${esc(fmt(T.imported, { w: what }))}</p>` + r.warnings.map((w) => `<p class="text-terminal-yellow">⚠ ${esc(w)}</p>`).join('');
+      if (r.kind === 'curl') closeDlg();
+    } catch (e) { out.innerHTML = `<p class="text-terminal-red">✗ ${esc((e as Error).message)}</p>`; }
+  }
+  $('api-import').addEventListener('click', openImport);
+
+  $('api-export').addEventListener('click', () => {
+    openDlg(T.exportTitle, `<label class="flex items-center gap-2 mb-3 text-xs"><input id="api-exp-sec" type="checkbox" /> ${esc(T.withSecrets)}</label>
+      <ul class="space-y-1">
+        <li><button type="button" data-exp="ws" class="${BTN}">⇧</button> ${esc(T.exportWs)}</li>
+        ${W.collections.map((c) => `<li><button type="button" data-exp="col" data-id="${c.id}" class="${BTN}">⇧</button> ${esc(c.name)} <span class="text-terminal-dim">· ${esc(T.exportCol)}</span></li>`).join('')}
+        ${W.envs.map((e) => `<li><button type="button" data-exp="env" data-id="${e.id}" class="${BTN}">⇧</button> ${esc(e.name)} <span class="text-terminal-dim">· ${esc(T.exportEnv)}</span></li>`).join('')}
+        <li><button type="button" data-exp="curl" class="${BTN}">⧉</button> ${esc(T.curlCur)}</li>
+      </ul>`);
+    $('api-dlg-body').onclick = async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-exp]');
+      if (!b) return;
+      const sec = $<HTMLInputElement>('api-exp-sec').checked;
+      const k = b.dataset.exp;
+      if (k === 'ws') {
+        const x = workspaceExport(W);
+        if (!sec) {
+          for (const c of x.workspace.collections) { c.vars = c.vars.map((v: KV) => (v.secret ? { ...v, v: '' } : v)); }
+          for (const en of x.workspace.envs) en.vars = en.vars.map((v: KV) => (v.secret ? { ...v, v: '' } : v));
+          x.workspace.globals = x.workspace.globals.map((v: KV) => (v.secret ? { ...v, v: '' } : v));
+        }
+        download(`api-workspace-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(x, null, 1));
+      }
+      if (k === 'col') { const c = W.collections.find((x) => x.id === b.dataset.id)!; download(`${slug(c.name)}.postman_collection.json`, JSON.stringify(toPostman(c, sec), null, 2)); }
+      if (k === 'env') { const en = W.envs.find((x) => x.id === b.dataset.id)!; download(`${slug(en.name)}.postman_environment.json`, JSON.stringify(envToPostman(en, sec), null, 2)); }
+      if (k === 'curl') { const p = await prepareCur(); copy(toCurl(p.resolved), b); }
+    };
+  });
+
+  // ── sending ──
+  async function prepareCur() {
+    const c = ctx();
+    return prepare(cur, scope(), effectiveAuth(cur, c.path, c.col), files);
+  }
+  async function go() {
+    if (cur.method === 'WS') return wsToggle();
+    if (inflight) { inflight.abort(); return; }
+    if (!cur.url.trim()) { $('api-url').focus(); return; }
+    failure = null; answer = null;
+    let p: Prepared;
+    try { p = await prepareCur(); } catch (e) { failure = new SendFailure((e as Error).message, 'request'); renderResp(); return; }
+    prepared = p;
+    inflight = new AbortController();
+    const ctl = inflight;
+    const timer = setTimeout(() => ctl.abort(), (p.settings.timeout + (bridge ? 5 : 0)) * 1000);
+    $('api-send').textContent = T.cancel;
+    $('api-resp').innerHTML = `<p class="text-terminal-dim text-xs animate-pulse">${esc(T.sending)} ${esc(bridge ? T.viaBridge : T.viaDirect)}</p>`;
+    const t0 = Date.now();
+    try {
+      answer = bridge ? await viaBridge(bridge, p, ctl.signal) : await direct(p, ctl.signal);
+    } catch (e) {
+      failure = e instanceof SendFailure ? e : (e as Error).name === 'AbortError' ? new SendFailure(Date.now() - t0 >= p.settings.timeout * 1000 ? `timeout (${p.settings.timeout} s)` : 'cancelled', 'timeout') : new SendFailure((e as Error).message, 'request');
+    } finally { clearTimeout(timer); inflight = null; }
+    // history: the request as written (its {{variables}} unresolved), its result
+    const h = clone(cur); h.id = uid();
+    for (const pt of h.body.parts) delete pt.fid;
+    W.history.unshift({ at: Date.now(), req: h, status: answer?.status ?? 0, ms: answer?.timing.total ?? 0, size: answer?.size ?? 0, via: bridge ? 'bridge' : 'direct', ...(failure ? { error: failure.message } : {}) });
+    W.history.length = Math.min(W.history.length, HISTORY_MAX);
+    persist();
+    if (side === 'hist') renderHist();
+    $('api-send').textContent = T.send;
+    $('api-resp').dataset.seq = String(++seq);
+    renderResp();
+  }
+
+  // ── the answer ──
+  const header = (a: Answer, n: string) => a.headers.find(([k]) => k.toLowerCase() === n)?.[1] ?? '';
+  function renderResp() {
+    const box = $('api-resp');
+    if (cur.method === 'WS') return renderWs();
+    if (!answer && !failure) { box.innerHTML = `<p class="text-terminal-dim text-xs">${esc(T.noResponse)}</p>`; return; }
+    const sec = prepared?.secrets ?? new Set<string>();
+    const warn = (prepared?.warnings ?? []).map((w) => `<p class="text-terminal-yellow text-xs">⚠ ${esc(mask(w, sec))}</p>`).join('');
+    if (failure) {
+      const hint = failure.phase === 'cors' ? T.errCors : failure.phase === 'mixed' ? T.errMixed : failure.hint === 'bridge' && bridge ? T.errBridge : '';
+      box.innerHTML = `<p class="text-terminal-red font-bold">✗ ${esc(failure.phase)} · ${esc(mask(failure.message, sec))}</p>${hint ? `<p class="text-terminal-yellow text-xs mt-1">${esc(hint)}</p>` : ''}
+        ${!bridge && failure.hint === 'bridge' ? `<button type="button" id="api-plug" class="${BTN} mt-2">${esc(T.connectBtn)}</button>` : ''}${warn}`;
+      document.getElementById('api-plug')?.addEventListener('click', () => { $('api-conn-detail').hidden = false; $('api-conn').scrollIntoView({ behavior: 'smooth' }); });
+      return;
+    }
+    const a = answer!;
+    const ct = header(a, 'content-type');
+    // Set-Cookie of the redirects followed too (a login that redirects sets its cookie there)
+    const cookies = [...(a.redirects ?? []).flatMap((r) => (r.cookies ?? []).map((v) => ['set-cookie', v] as [string, string])), ...a.headers.filter(([k]) => k.toLowerCase() === 'set-cookie')];
+    const tabs: [string, string][] = [['body', T.rBody], ['headers', `${T.rHeaders} (${a.headers.length})`], ['cookies', `${T.rCookies}${cookies.length ? ` (${cookies.length})` : ''}`], ['timing', T.rTiming], ['request', T.rRequest], ['curl', T.rCurl]];
+    const dropped: string[] = (a as any).dropped ?? [];
+    box.innerHTML = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2">
+        <span class="${statusClass(a.status)} font-bold text-base">${a.opaqueRedirect ? '3xx' : a.status} ${esc(a.reason)}</span>
+        <span>⏱ ${fmtMs(a.timing.total)}</span>
+        <span>⇩ ${fmtSize(a.size)}${a.wireSize && a.wireSize !== a.size ? ` <span class="text-terminal-dim">(${esc(fmt(T.wire, { n: fmtSize(a.wireSize) }))})</span>` : ''}</span>
+        <span class="text-terminal-dim text-xs">${esc(a.via === 'bridge' ? T.viaBridge : T.viaDirect)}${a.httpVersion ? ' · ' + esc(a.httpVersion) : ''}${a.peer ? ` · ${esc(T.peer)} ${esc(a.peer)}` : ''}${a.tls ? ` · ${esc(a.tls.version)}${a.tls.verified ? '' : ' ⚠'}` : ''}${a.redirects?.length ? ` · ${a.redirects.length} ${esc(T.redirects)}` : ''}</span>
+      </div>
+      ${a.truncated ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(fmt(T.truncated, { n: fmtSize(a.size) }))}</p>` : ''}
+      ${a.opaqueRedirect ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(T.opaque)}</p>` : ''}
+      ${dropped.length ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(fmt(T.dropped, { h: dropped.join(', ') }))}</p>` : ''}${warn}
+      <nav class="flex flex-wrap gap-1 border-b border-terminal-green/20 mb-2">${tabs.map(([k, l]) => `<button type="button" data-rt="${k}" class="api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-terminal-dim hover:text-terminal-green ${respTab === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</nav>
+      <div id="api-rv"></div>`;
+    box.querySelectorAll<HTMLElement>('[data-rt]').forEach((b) => b.addEventListener('click', () => { respTab = b.dataset.rt!; renderResp(); }));
+    const rv = $('api-rv');
+    if (respTab === 'body') renderRespBody(rv, a, ct);
+    else if (respTab === 'headers') rv.innerHTML = (a.partialHeaders ? `<p class="text-terminal-dim text-xs mb-2">${esc(T.partialHeaders)}</p>` : '') + kvView(a.headers);
+    else if (respTab === 'cookies') {
+      rv.innerHTML = a.via === 'direct' ? `<p class="text-terminal-dim text-xs">${esc(T.cookiesDirect)}</p>` : !cookies.length ? `<p class="text-terminal-dim text-xs">${esc(T.noCookies)}</p>`
+        : `<table class="text-xs w-full"><tbody>${cookies.map(([, v]) => { const [nv, ...attrs] = v.split(';'); const i = nv.indexOf('='); return `<tr class="border-b border-terminal-green/10 align-top"><td class="text-terminal-cyan pr-3 py-0.5 whitespace-nowrap">${esc(nv.slice(0, i).trim())}</td><td class="break-all pr-3">${esc(nv.slice(i + 1))}</td><td class="text-terminal-dim">${esc(attrs.map((x) => x.trim()).join(' · '))}</td></tr>`; }).join('')}</tbody></table>`;
+    } else if (respTab === 'timing') rv.innerHTML = timingView(a);
+    else if (respTab === 'request') {
+      const p = prepared!;
+      const bodyTxt = p.body ? (p.body.length > 200000 ? `(${fmtSize(p.body.length)})` : fromUtf8.decode(p.body)) : '';
+      rv.innerHTML = `<pre class="text-xs whitespace-pre-wrap break-all"><span class="text-terminal-green font-bold">${esc(p.method)}</span> ${esc(mask(a.url && a.redirects?.length ? p.url : a.url || p.url, sec))}</pre>`
+        + kvView((a.sent ?? p.headers).map(([k, v]) => [k, /^authorization$/i.test(k) || /^x-amz-security-token$/i.test(k) ? v.replace(/(Bearer|Basic)\s+.+/i, '$1 ••••').replace(/^(?!AWS4|Bearer|Basic)(.{4}).+/, '$1••••') : mask(v, sec)]))
+        + (bodyTxt ? `<pre class="text-xs whitespace-pre-wrap break-all mt-2 border-t border-terminal-green/20 pt-2">${esc(mask(bodyTxt, sec))}</pre>` : '')
+        + (a.redirects?.length ? `<h3 class="text-terminal-green text-xs font-bold mt-3">${esc(T.redirects)}</h3><ol class="text-xs list-decimal ml-5">${a.redirects.map((r) => `<li><span class="${statusClass(r.status)}">${r.status || '→'}</span> ${esc(mask(r.url, sec))} → ${esc(r.location)}</li>`).join('')}</ol>` : '');
+    } else if (respTab === 'curl') {
+      const c = toCurl(prepared!.resolved);
+      rv.innerHTML = `<div class="flex gap-1 mb-1"><button type="button" id="api-curl-copy" class="${BTN}">${esc(T.copy)}</button></div><pre class="text-xs whitespace-pre-wrap break-all text-terminal-cyan">${esc(mask(c, sec))}</pre>`;
+      $('api-curl-copy').addEventListener('click', (e) => copy(c, e.target as HTMLElement));
+    }
+  }
+  function kvView(h: [string, string][]) {
+    return `<table class="text-xs w-full"><tbody>${h.map(([k, v]) => `<tr class="border-b border-terminal-green/10 align-top"><td class="text-terminal-cyan pr-3 py-0.5 whitespace-nowrap">${esc(k)}</td><td class="break-all">${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  function timingView(a: Answer) {
+    const t = a.timing;
+    const parts: [string, number | undefined, string][] = [[T.dns, t.dns, '--t-blue'], [T.tcp, t.connect, '--t-cyan'], [T.tls, t.tls, '--t-yellow'], [T.sendT, t.send, '--t-gray'], [T.wait, t.wait, '--t-green'], [T.down, t.download, '--t-red']];
+    const tot = t.total || 1;
+    let off = 0;
+    const rows = parts.filter(([, v]) => v !== undefined).map(([l, v, c]) => {
+      const w = Math.max(0.3, (v! / tot) * 100);
+      const r = `<div class="flex items-center gap-2 text-xs"><span class="w-28 text-terminal-dim shrink-0">${esc(l)}</span><div class="grow relative h-3"><div class="bar absolute" style="left:${Math.min(off, 99.7)}%;width:${w}%;background:var(${c})"></div></div><span class="w-20 text-right tabular-nums">${fmtMs(v!)}</span></div>`;
+      off += (v! / tot) * 100;
+      return r;
+    });
+    const tls = a.tls;
+    return rows.join('') + `<div class="flex items-center gap-2 text-xs font-bold mt-1"><span class="w-28 shrink-0">${esc(T.total)}</span><span class="grow"></span><span class="w-20 text-right tabular-nums">${fmtMs(t.total)}</span></div>`
+      + (a.via === 'direct' && t.dns === undefined ? `<p class="text-terminal-dim text-xs mt-2">${esc(T.timingDirect)}</p>` : '')
+      + (tls ? `<h3 class="text-terminal-green text-xs font-bold mt-3">TLS · ${esc(T.cert)}</h3>${kvView([['version', tls.version], ['cipher', tls.cipher], ['verified', String(tls.verified)], ...(tls.cert ? [['subject', tls.cert.subject], ['issuer', tls.cert.issuer], ['valid', `${tls.cert.notBefore} → ${tls.cert.notAfter}`], ['SAN', tls.cert.san.join(', ')]] as [string, string][] : [])])}` : '');
+  }
+  function renderRespBody(rv: HTMLElement, a: Answer, ct: string) {
+    const kind = kindOf(ct, a.body);
+    const views: ('pretty' | 'raw' | 'preview')[] = kind === 'html' ? ['pretty', 'raw', 'preview'] : kind === 'image' || kind === 'binary' ? ['pretty'] : ['pretty', 'raw'];
+    if (!views.includes(bodyView)) bodyView = kind === 'html' ? 'preview' : 'pretty';
+    const text = kind === 'image' || kind === 'binary' ? '' : fromUtf8.decode(a.body);
+    rv.innerHTML = `<div class="flex flex-wrap gap-1 mb-2 items-center">
+      ${views.length > 1 ? views.map((v) => `<button type="button" data-bv="${v}" class="${BTN} ${bodyView === v ? 'bg-terminal-green/20' : ''}">${esc(T[v])}</button>`).join('') : ''}
+      ${kind === 'json' && bodyView === 'pretty' ? `<input id="api-jf" class="${FIELD} text-xs w-56" placeholder="${esc(T.filter)}" value="${esc(filter)}" autocomplete="off" spellcheck="false" />` : ''}
+      <span class="text-terminal-dim text-xs">${esc(ct || kind)}</span>
+      <span class="ml-auto flex gap-1">${text ? `<button type="button" id="api-b-copy" class="${BTN}">${esc(T.copy)}</button>` : ''}<button type="button" id="api-b-save" class="${BTN}">${esc(T.save)}</button></span></div>
+      <div id="api-bv"></div>`;
+    rv.querySelectorAll<HTMLElement>('[data-bv]').forEach((b) => b.addEventListener('click', () => { bodyView = b.dataset.bv as typeof bodyView; renderRespBody(rv, a, ct); }));
+    document.getElementById('api-b-copy')?.addEventListener('click', (e) => copy(text, e.target as HTMLElement));
+    $('api-b-save').addEventListener('click', () => {
+      const ext = { json: 'json', xml: 'xml', html: 'html', text: 'txt', image: (ct.split('/')[1] ?? 'bin').split(/[;+]/)[0], binary: 'bin' }[kind];
+      download(`response.${ext}`, a.body, ct || 'application/octet-stream');
+    });
+    const bv = $('api-bv');
+    const pre = (html: string) => `<pre class="text-xs whitespace-pre-wrap break-all max-h-[65vh] overflow-auto">${html}</pre>`;
+    if (!a.body.length) { bv.innerHTML = `<p class="text-terminal-dim text-xs">—</p>`; return; }
+    if (kind === 'image') {
+      const url = URL.createObjectURL(new Blob([a.body as BlobPart], { type: ct }));
+      bv.innerHTML = `<img src="${url}" alt="" class="max-w-full max-h-[60vh] border border-terminal-green/20" />`;
+      return;
+    }
+    if (kind === 'binary') { bv.innerHTML = pre(esc(hexDump(a.body))); return; }
+    if (bodyView === 'preview') {
+      // a sandbox without scripts, forms or same-origin: the answer's HTML cannot run anything
+      bv.innerHTML = `<iframe sandbox="" referrerpolicy="no-referrer" class="w-full h-[60vh] bg-white rounded" title="preview"></iframe>`;
+      (bv.firstElementChild as HTMLIFrameElement).srcdoc = text;
+      return;
+    }
+    if (bodyView === 'raw') { bv.innerHTML = pre(esc(text)); return; }
+    if (kind === 'json') {
+      const draw = () => {
+        try {
+          const v = JSON.parse(text);
+          let out: unknown = v;
+          let err = '';
+          if (filter.trim()) { try { out = jsonPath(v, filter); } catch (e) { err = (e as Error).message; } }
+          bv.innerHTML = (err ? `<p class="text-terminal-red text-xs">${esc(err)}</p>` : '') + pre(out === undefined ? `<span class="text-terminal-dim">∅ ${esc(filter)}</span>` : jsonHtml(out));
+        } catch { bv.innerHTML = pre(esc(text)); } // not JSON after all: as it came
+      };
+      draw();
+      document.getElementById('api-jf')?.addEventListener('input', (e) => { filter = (e.target as HTMLInputElement).value; draw(); });
+      return;
+    }
+    if (kind === 'xml' || kind === 'html') { bv.innerHTML = pre(esc(text.length < 500000 ? prettyMarkup(text) : text)); return; }
+    bv.innerHTML = pre(esc(text));
+  }
+
+  // ── WebSocket ──
+  function wsAdd(dir: 'in' | 'out' | 'sys', kind: string, data: string, at = Date.now()) {
+    wsLog.push({ dir, kind, data, at });
+    if (wsLog.length > 1000) wsLog.splice(0, wsLog.length - 1000);
+    if (cur.method === 'WS') renderWs();
+  }
+  async function wsToggle() {
+    if (ws) { ws.close(); ws = null; wsState = ''; renderEditor(); return; }
+    const c = ctx();
+    const sc = scope();
+    const missing = new Set<string>(), secrets = new Set<string>();
+    let url = resolve(cur.url, sc, missing, secrets).trim();
+    if (url && !/^wss?:\/\//i.test(url)) url = 'wss://' + url.replace(/^https?:\/\//, '');
+    const headers: [string, string][] = cur.headers.filter((h) => h.on && h.k).map((h) => [resolve(h.k, sc), resolve(h.v, sc, missing, secrets)]);
+    const auth = effectiveAuth(cur, c.path, c.col);
+    if (auth.type === 'bearer' && auth.token) headers.push(['Authorization', `${auth.prefix || 'Bearer'} ${resolve(auth.token, sc, missing, secrets)}`]);
+    const protocols = String((cur as any).protocols ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    wsLog = []; wsState = '…';
+    wsAdd('sys', 'info', `${bridge ? T.viaBridge : T.viaDirect} → ${mask(url, secrets)}`);
+    const ev = {
+      open: (i: { status?: string; protocol?: string; ms: number }) => { wsState = 'open'; wsAdd('sys', 'open', fmt(T.wsOpen, { ms: i.ms }) + (i.status ? ` · ${i.status}` : '') + (i.protocol ? ` · ${i.protocol}` : '')); renderEditor(); },
+      message: (k: 'text' | 'binary', d: string, at: number) => wsAdd('in', k, d, at),
+      close: (code: number, reason: string) => { ws = null; wsState = ''; wsAdd('sys', 'close', fmt(T.wsClosed, { c: `${code}${reason ? ' · ' + reason : ''}` })); renderEditor(); },
+      error: (m: string) => { ws = null; wsState = ''; wsAdd('sys', 'error', m); renderEditor(); },
+    };
+    if (!bridge && location.protocol === 'https:' && /^ws:\/\//i.test(url) && !/^ws:\/\/(localhost|127\.|\[::1\])/i.test(url)) { ev.error(T.errMixed); return; }
+    ws = bridge ? wsBridge(bridge, url, headers, protocols, cur.settings?.verify ?? true, ev) : wsDirect(url, protocols, ev);
+    renderEditor();
+  }
+  function renderWs() {
+    const box = $('api-resp');
+    const time = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour12: false }) + '.' + String(t % 1000).padStart(3, '0');
+    const prev = document.getElementById('api-ws-msg') as HTMLTextAreaElement | null;
+    const draft = prev?.value ?? (cur as any).wsDraft ?? '';
+    box.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-2"><span class="font-bold ${ws && wsState === 'open' ? 'text-terminal-green' : 'text-terminal-dim'}">${ws ? (wsState === 'open' ? '● open' : '…') : '○ ' + esc(T.wsIdle)}</span>
+        <button type="button" id="api-ws-clear" class="${BTN} ml-auto">${esc(T.wsClear)}</button></div>
+      <div class="flex gap-2 mb-2"><textarea id="api-ws-msg" rows="3" class="${FIELD} grow text-xs" placeholder="${esc(T.wsPh)}" spellcheck="false">${esc(draft)}</textarea>
+        <button type="button" id="api-ws-send" class="${BTN} self-end" ${ws && wsState === 'open' ? '' : 'disabled'}>${esc(T.wsSend)} ↑</button></div>
+      <div id="api-ws-log" class="text-xs max-h-[55vh] overflow-auto space-y-0.5">${wsLog.slice().reverse().map((m) => {
+        const c = m.dir === 'in' ? 'text-terminal-cyan' : m.dir === 'out' ? 'text-terminal-yellow' : m.kind === 'error' ? 'text-terminal-red' : 'text-terminal-dim';
+        let body = m.data;
+        if (m.dir !== 'sys' && m.kind === 'text' && /^\s*[[{]/.test(body)) { try { body = JSON.stringify(JSON.parse(body), null, 1); } catch { /* as is */ } }
+        return `<div class="flex gap-2 border-b border-terminal-green/10 py-0.5"><span class="text-terminal-dim shrink-0 tabular-nums">${time(m.at)}</span><span class="${c} shrink-0">${m.dir === 'in' ? '↓' : m.dir === 'out' ? '↑' : '·'}</span><pre class="whitespace-pre-wrap break-all ${m.dir === 'sys' ? c : ''}">${m.kind === 'binary' ? `<span class="text-terminal-dim">[binary ${Math.floor(m.data.length * 3 / 4)} B]</span> ${esc(m.data.slice(0, 200))}` : esc(body)}</pre></div>`;
+      }).join('')}</div>`;
+    const ta = $<HTMLTextAreaElement>('api-ws-msg');
+    ta.addEventListener('input', () => { (cur as any).wsDraft = ta.value; changed(); });
+    const send = async () => {
+      if (!ws || wsState !== 'open' || !ta.value) return;
+      const sc = scope();
+      const msg = resolve(ta.value, sc);
+      try { await ws.send(msg); wsAdd('out', 'text', msg); } catch (e) { wsAdd('sys', 'error', (e as Error).message); }
+    };
+    ta.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send(); } });
+    $('api-ws-send').addEventListener('click', send);
+    $('api-ws-clear').addEventListener('click', () => { wsLog = []; renderWs(); });
+    if (prev && document.activeElement === null) ta.focus();
+  }
+
+  // ── start ──
+  renderAll();
+  showConn();
+  const b = loadBridge();
+  if (b) connect(b);
+  // the bridge's link opened in a tab already on this page: only the #fragment changes
+  window.addEventListener('hashchange', () => { if (/[#&]bridge=/.test(location.hash)) { const nb = loadBridge(); if (nb) connect(nb); } });
+  if (location.hash.length > 1 && /^#curl=/.test(location.hash)) {
+    try { loadCurl(decodeURIComponent(location.hash.slice(6))); } catch { /* ignore */ }
+    history.replaceState(null, '', location.pathname);
+  }
+</script>

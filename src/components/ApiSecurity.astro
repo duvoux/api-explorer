@@ -1,0 +1,186 @@
+---
+// /api/securite: the security model of the /api HTTP client and its local bridge, in the three site languages.
+// The bridge's SHA-256 is computed at build time from the very file the site serves.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+interface Props {
+  lang: 'fr' | 'en' | 'es';
+}
+const { lang } = Astro.props;
+
+const bridge = readFileSync('public/api/api-bridge.py');
+const sha = createHash('sha256').update(bridge).digest('hex');
+const kib = Math.round(bridge.length / 1024);
+const lines = bridge.toString('utf8').split('\n').length;
+// Public repository: shown once it exists (empty = not published yet)
+const REPO = 'https://github.com/duvoux/api-explorer';
+const page = lang === 'fr' ? '/api' : `/${lang}/api`;
+
+type Row = [string, string];
+type Block = { h: string; p?: string[]; rows?: Row[]; list?: string[] };
+const C: Record<Props['lang'], { title: string; intro: string; back: string; check: string; repo: string; noRepo: string; blocks: Block[] }> = {
+  fr: {
+    title: 'Sécurité de /api',
+    intro: 'La page tourne dans votre navigateur. Le pont, facultatif, tourne sur votre machine et envoie les requêtes que la page lui demande, avec votre réseau. Voici ce que chacun fait, ce qu’il refuse et à quoi vous faites confiance en l’utilisant.',
+    back: '← retour au client HTTP',
+    check: 'Vérifier que le pont téléchargé est bien celui-ci :',
+    repo: 'Code source (page et pont, licence MIT) :',
+    noRepo: 'Le dépôt public du code (page et pont) est en préparation ; le pont est un seul fichier Python lisible, sans dépendance.',
+    blocks: [
+      { h: 'Sans pont : en direct', list: [
+        'La page envoie la requête avec fetch, depuis votre navigateur, sans cookie ni identifiant du navigateur (credentials: omit) et sans Referer.',
+        'Le navigateur applique ses règles : il ne montre la réponse que si le serveur l’autorise pour cette page (CORS), ignore les en-têtes interdits (Host, Cookie, Origin, Content-Length…), cache Set-Cookie et refuse les hôtes en HTTP simple depuis une page HTTPS (sauf localhost).',
+        'La Content-Security-Policy de /api autorise les connexions vers tout hôte (c’est un client HTTP), mais rien d’autre : pas de script tiers, pas de cadre extérieur.',
+      ] },
+      { h: 'Avec le pont', rows: [
+        ['Écoute', '127.0.0.1 seulement (port 8796 par défaut), jamais le réseau ; n’accepte que les en-têtes Host 127.0.0.1 et localhost (contre le DNS rebinding).'],
+        ['Qui peut l’utiliser', 'La page https://duvoux.net/api seulement (vérification de l’en-tête Origin, CORS), avec le jeton aléatoire affiché au lancement, à chaque appel. --origin ajoute une autre page (votre propre build), --no-default-origin retire duvoux.net.'],
+        ['Ce qu’il fait', 'Il envoie, depuis votre machine, la requête que la page a construite : méthode, URL, en-têtes, corps. Il suit les redirections si demandé (en retirant Authorization et Cookie quand l’hôte change, comme curl), décompresse gzip / deflate, mesure DNS, TCP, TLS, attente et réception, lit le certificat, et rend tout à la page.'],
+        ['WebSocket', 'POST /ws/open ouvre une connexion (avec vos en-têtes) que le pont relaie ; les messages reçus sont transmis à la page au fil de l’eau.'],
+        ['Ce qu’il affiche', 'Une ligne par requête : méthode, URL sans ses paramètres, statut, durée, taille. Jamais les en-têtes ni le corps. --quiet n’affiche rien.'],
+        ['Ce qu’il garde', 'Rien : ni historique, ni cookie, ni identifiant. Seule exception, si vous cliquez « ↥ fichier du pont » : vos collections et environnements dans ~/.config/api-explorer/workspace.json (droits 600), relus par « ↧ ». --store CHEMIN en choisit un autre, --no-store l’interdit.'],
+        ['Limites', 'Réponses de 50 Mo au plus (--max-body), délai de 1 à 600 s, 10 redirections. HTTP/1.1, pas de proxy.'],
+        ['Dépendances', 'Aucune : Python 3.8+ et sa bibliothèque standard.'],
+      ] },
+      { h: 'À quoi vous faites confiance', list: [
+        'Le pont envoie ce que la page lui demande, vers l’hôte qu’elle nomme, avec le réseau de votre machine : VPN, hôtes internes et services locaux compris. C’est son rôle ; c’est aussi pourquoi il exige le jeton et l’origine de la page. Ne donnez son jeton à aucune autre page.',
+        'La page vient de duvoux.net : si ce site était compromis, sa page pourrait utiliser votre pont pendant qu’il tourne. Arrêtez le pont (Ctrl+C) quand vous ne vous en servez pas, ou servez votre propre build de la page avec --origin et --no-default-origin.',
+        'Avec « vérifier le certificat TLS » décoché, le pont accepte n’importe quel certificat pour cette requête : à réserver à vos environnements de test.',
+      ] },
+      { h: 'Vos données', list: [
+        'Collections, environnements, variables et historique restent dans votre navigateur (localStorage de duvoux.net), ou dans le fichier local du pont si vous le demandez. Rien n’est envoyé à duvoux.net ni ailleurs.',
+        'Les variables marquées 🔒 et les champs secrets de l’authentification (jetons, mots de passe, clés) sont masqués à l’affichage : URL envoyée, requête envoyée, curl, erreurs. Ils sont vidés des exports, sauf si vous cochez « inclure les valeurs secrètes ».',
+        'La signature AWS SigV4 est calculée dans votre navigateur (WebCrypto) : vos clés AWS ne sont envoyées nulle part, seule la signature part avec la requête.',
+        'Les fichiers choisis pour un corps multipart restent en mémoire, jamais dans l’espace de travail ni l’historique.',
+        'Le jeton du pont reste dans l’onglet (sessionStorage) et disparaît de l’adresse dès l’ouverture du lien.',
+        'L’aperçu HTML d’une réponse s’affiche dans un cadre isolé (sandbox) : sans script, sans formulaire, sans accès à la page.',
+      ] },
+      { h: 'Ce que voit duvoux.net', list: [
+        'Les registres d’accès habituels de CloudFront : adresse IP, navigateur et pages chargées (jamais le #fragment, qui porte le jeton). Ils alimentent une page de statistiques privée.',
+        'Ni vos requêtes, ni leurs réponses, ni vos collections : la page parle à vos API, ou à votre pont, directement.',
+        'Aucun script d’analytique, aucun cookie ni traceur sur /api. Le site charge la police JetBrains Mono depuis Google Fonts.',
+      ] },
+      { h: 'Signaler un problème', p: ['Écrivez à contact@duvoux.net.'] },
+    ],
+  },
+  en: {
+    title: 'Security of /api',
+    intro: 'The page runs in your browser. The bridge, optional, runs on your machine and sends the requests the page asks for, with your network. Here is what each one does, what it refuses, and what you trust when you use them.',
+    back: '← back to the HTTP client',
+    check: 'Check that the bridge you downloaded is this one:',
+    repo: 'Source code (page and bridge, MIT licence):',
+    noRepo: 'The public repository (page and bridge) is being prepared; the bridge is a single readable Python file with no dependency.',
+    blocks: [
+      { h: 'Without the bridge: direct', list: [
+        'The page sends the request with fetch, from your browser, without the browser’s cookies or credentials (credentials: omit) and without a Referer.',
+        'The browser applies its rules: it only shows the answer when the server allows it for this page (CORS), ignores forbidden headers (Host, Cookie, Origin, Content-Length…), hides Set-Cookie and refuses plain-HTTP hosts from an HTTPS page (except localhost).',
+        'The Content-Security-Policy of /api allows connections to any host (it is an HTTP client), and nothing else: no third-party script, no outside frame.',
+      ] },
+      { h: 'With the bridge', rows: [
+        ['Listens', 'On 127.0.0.1 only (port 8796 by default), never the network; accepts only Host 127.0.0.1 and localhost (against DNS rebinding).'],
+        ['Who may use it', 'The https://duvoux.net/api page only (Origin header checked, CORS), with the random token printed at start, on every call. --origin adds another page (your own build), --no-default-origin drops duvoux.net.'],
+        ['What it does', 'It sends, from your machine, the request the page built: method, URL, headers, body. It follows redirects when asked (dropping Authorization and Cookie when the host changes, like curl), decompresses gzip / deflate, measures DNS, TCP, TLS, wait and download, reads the certificate, and hands it all back to the page.'],
+        ['WebSocket', 'POST /ws/open opens a connection (with your headers) that the bridge relays; the messages it receives are streamed to the page.'],
+        ['What it prints', 'One line per request: method, URL without its parameters, status, time, size. Never the headers or the body. --quiet prints nothing.'],
+        ['What it keeps', 'Nothing: no history, no cookie, no credential. One exception, when you click “↥ bridge file”: your collections and environments in ~/.config/api-explorer/workspace.json (mode 600), read back by “↧”. --store PATH picks another one, --no-store forbids it.'],
+        ['Limits', 'Answers up to 50 MB (--max-body), timeout from 1 to 600 s, 10 redirects. HTTP/1.1, no proxy.'],
+        ['Dependencies', 'None: Python 3.8+ and its standard library.'],
+      ] },
+      { h: 'What you trust', list: [
+        'The bridge sends what the page asks, to the host it names, with your machine’s network: VPN, internal hosts and local services included. That is its job; it is also why it requires the token and the page’s origin. Give its token to no other page.',
+        'The page comes from duvoux.net: if this site were compromised, its page could use your bridge while it runs. Stop the bridge (Ctrl+C) when you do not use it, or serve your own build of the page with --origin and --no-default-origin.',
+        'With “verify the TLS certificate” unticked, the bridge accepts any certificate for that request: keep it for your test environments.',
+      ] },
+      { h: 'Your data', list: [
+        'Collections, environments, variables and history stay in your browser (duvoux.net’s localStorage), or in the bridge’s local file when you ask. Nothing is sent to duvoux.net or anywhere else.',
+        'Variables marked 🔒 and the secret auth fields (tokens, passwords, keys) are masked on screen: sent URL, sent request, curl, errors. They are emptied from exports unless you tick “include secret values”.',
+        'The AWS SigV4 signature is computed in your browser (WebCrypto): your AWS keys are sent nowhere, only the signature goes with the request.',
+        'Files chosen for a multipart body stay in memory, never in the workspace or the history.',
+        'The bridge token stays in the tab (sessionStorage) and leaves the address bar as soon as the link is opened.',
+        'The HTML preview of an answer is shown in an isolated (sandboxed) frame: no script, no form, no access to the page.',
+      ] },
+      { h: 'What duvoux.net sees', list: [
+        'The usual CloudFront access logs: IP address, browser and pages loaded (never the #fragment, which carries the token). They feed a private statistics page.',
+        'Neither your requests, nor their answers, nor your collections: the page talks to your APIs, or to your bridge, directly.',
+        'No analytics script, no cookie or tracker on /api. The site loads the JetBrains Mono font from Google Fonts.',
+      ] },
+      { h: 'Report a problem', p: ['Write to contact@duvoux.net.'] },
+    ],
+  },
+  es: {
+    title: 'Seguridad de /api',
+    intro: 'La página funciona en su navegador. El puente, opcional, funciona en su máquina y envía las peticiones que la página le pide, con su red. Esto es lo que hace cada uno, lo que rechaza y en qué confía usted al usarlos.',
+    back: '← volver al cliente HTTP',
+    check: 'Compruebe que el puente descargado es este:',
+    repo: 'Código fuente (página y puente, licencia MIT):',
+    noRepo: 'El repositorio público (página y puente) está en preparación; el puente es un solo archivo Python legible, sin dependencias.',
+    blocks: [
+      { h: 'Sin puente: en directo', list: [
+        'La página envía la petición con fetch, desde su navegador, sin las cookies ni credenciales del navegador (credentials: omit) y sin Referer.',
+        'El navegador aplica sus reglas: solo muestra la respuesta si el servidor lo permite para esta página (CORS), ignora las cabeceras prohibidas (Host, Cookie, Origin, Content-Length…), oculta Set-Cookie y rechaza los hosts en HTTP simple desde una página HTTPS (salvo localhost).',
+        'La Content-Security-Policy de /api permite conexiones a cualquier host (es un cliente HTTP), y nada más: ningún script de terceros, ningún marco externo.',
+      ] },
+      { h: 'Con el puente', rows: [
+        ['Escucha', 'Solo en 127.0.0.1 (puerto 8796 por defecto), nunca en la red; solo acepta Host 127.0.0.1 y localhost (contra el DNS rebinding).'],
+        ['Quién puede usarlo', 'Solo la página https://duvoux.net/api (cabecera Origin comprobada, CORS), con el token aleatorio mostrado al arrancar, en cada llamada. --origin añade otra página (su propia compilación), --no-default-origin quita duvoux.net.'],
+        ['Lo que hace', 'Envía, desde su máquina, la petición que la página construyó: método, URL, cabeceras, cuerpo. Sigue las redirecciones si se pide (quitando Authorization y Cookie cuando cambia el host, como curl), descomprime gzip / deflate, mide DNS, TCP, TLS, espera y recepción, lee el certificado, y lo devuelve todo a la página.'],
+        ['WebSocket', 'POST /ws/open abre una conexión (con sus cabeceras) que el puente retransmite; los mensajes recibidos llegan a la página sobre la marcha.'],
+        ['Lo que muestra', 'Una línea por petición: método, URL sin parámetros, estado, duración, tamaño. Nunca las cabeceras ni el cuerpo. --quiet no muestra nada.'],
+        ['Lo que guarda', 'Nada: ni historial, ni cookies, ni credenciales. Una excepción, si pulsa «↥ archivo del puente»: sus colecciones y entornos en ~/.config/api-explorer/workspace.json (permisos 600), releídos con «↧». --store RUTA elige otro, --no-store lo prohíbe.'],
+        ['Límites', 'Respuestas de 50 MB como máximo (--max-body), plazo de 1 a 600 s, 10 redirecciones. HTTP/1.1, sin proxy.'],
+        ['Dependencias', 'Ninguna: Python 3.8+ y su biblioteca estándar.'],
+      ] },
+      { h: 'En qué confía usted', list: [
+        'El puente envía lo que la página le pide, al host que nombra, con la red de su máquina: VPN, hosts internos y servicios locales incluidos. Es su función; también es la razón por la que exige el token y el origen de la página. No dé su token a ninguna otra página.',
+        'La página viene de duvoux.net: si este sitio fuera comprometido, su página podría usar su puente mientras funciona. Detenga el puente (Ctrl+C) cuando no lo use, o sirva su propia compilación de la página con --origin y --no-default-origin.',
+        'Con «verificar el certificado TLS» desmarcado, el puente acepta cualquier certificado para esa petición: resérvelo para sus entornos de prueba.',
+      ] },
+      { h: 'Sus datos', list: [
+        'Colecciones, entornos, variables e historial se quedan en su navegador (localStorage de duvoux.net), o en el archivo local del puente si lo pide. Nada se envía a duvoux.net ni a otro sitio.',
+        'Las variables marcadas 🔒 y los campos secretos de la autenticación (tokens, contraseñas, claves) se ocultan en pantalla: URL enviada, petición enviada, curl, errores. Se vacían de las exportaciones, salvo si marca «incluir los valores secretos».',
+        'La firma AWS SigV4 se calcula en su navegador (WebCrypto): sus claves AWS no se envían a ningún sitio, solo la firma acompaña a la petición.',
+        'Los archivos elegidos para un cuerpo multipart se quedan en memoria, nunca en el espacio de trabajo ni en el historial.',
+        'El token del puente se queda en la pestaña (sessionStorage) y desaparece de la dirección en cuanto se abre el enlace.',
+        'La vista previa HTML de una respuesta se muestra en un marco aislado (sandbox): sin scripts, sin formularios, sin acceso a la página.',
+      ] },
+      { h: 'Lo que ve duvoux.net', list: [
+        'Los registros de acceso habituales de CloudFront: dirección IP, navegador y páginas cargadas (nunca el #fragmento, que lleva el token). Alimentan una página privada de estadísticas.',
+        'Ni sus peticiones, ni sus respuestas, ni sus colecciones: la página habla con sus API, o con su puente, directamente.',
+        'Ningún script de analítica, ninguna cookie ni rastreador en /api. El sitio carga la fuente JetBrains Mono desde Google Fonts.',
+      ] },
+      { h: 'Informar de un problema', p: ['Escriba a contact@duvoux.net.'] },
+    ],
+  },
+};
+const T = C[lang];
+const code = 'bg-black/40 border border-terminal-green/20 rounded px-2 py-1 text-terminal-cyan break-all';
+---
+
+<article class="font-mono text-sm text-terminal-white space-y-6">
+  <h1 class="text-2xl text-terminal-green font-bold">🔒 {T.title}</h1>
+  <p>{T.intro}</p>
+  <p class="text-xs"><a href={page} class="text-terminal-green underline">{T.back}</a></p>
+
+  <section class="border border-terminal-green/30 rounded p-4 space-y-2">
+    <p class="text-terminal-dim">api-bridge.py · {kib} KiB · {lines} {({ fr: 'lignes', en: 'lines', es: 'líneas' })[lang]} · SHA-256</p>
+    <p><code class={code}>{sha}</code></p>
+    <p class="text-terminal-dim">{T.check}</p>
+    <p><code class={code}>curl -s https://duvoux.net/api/api-bridge.py | shasum -a 256</code></p>
+    {REPO ? <p class="text-terminal-dim">{T.repo} <a href={REPO} class="text-terminal-cyan underline">{REPO.replace('https://', '')}</a></p>
+          : <p class="text-terminal-dim">{T.noRepo}</p>}
+  </section>
+
+  {T.blocks.map((b) => (
+    <section>
+      <h2 class="text-lg text-terminal-green font-bold mb-2">{b.h}</h2>
+      {b.p?.map((t) => <p class="mb-2">{t}</p>)}
+      {b.rows && (
+        <dl class="grid gap-x-4 gap-y-2 sm:grid-cols-[12rem_1fr]">
+          {b.rows.map(([k, v]) => (<><dt class="text-terminal-cyan">{k}</dt><dd>{v}</dd></>))}
+        </dl>
+      )}
+      {b.list && <ul class="list-disc ml-5 space-y-1">{b.list.map((t) => <li>{t}</li>)}</ul>}
+    </section>
+  ))}
+</article>

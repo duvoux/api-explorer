@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The page gets no access to the app's native side: the bridge is started by the app itself, and the page talks to it over HTTP on 127.0.0.1 like in a browser.",
+  "windows": ["main"],
+  "permissions": []
+}

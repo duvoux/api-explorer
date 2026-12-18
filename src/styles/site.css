@@ -1,0 +1,378 @@
+  @tailwind base;
+  @tailwind components;
+  @tailwind utilities;
+
+  /* The hidden attribute must win over display utilities (a hidden .block canvas kept its height) */
+  [hidden] { display: none !important; }
+
+  /* Explorer full-screen mode (explorerChrome.ts): whole window, no width limit, no site footer */
+  html.explorer-full main[data-explorer] { max-width: none; padding: 0.5rem 1rem; }
+  html.explorer-full footer, html.explorer-full #topic-toggle { display: none; }
+  html.explorer-full body { min-height: 100vh; }
+
+  /* ── Dark theme (default) ── */
+  :root {
+    --t-bg: #0a0a0a;
+    --t-green: #00ff41;
+    --t-dim: #00aa2a;
+    --t-blue: #00d4ff;
+    --t-yellow: #ffff00;
+    --t-red: #ff4444;
+    --t-cyan: #00ffff;
+    --t-white: #e0e0e0;
+    --t-gray: #666666;
+  }
+
+  /* ── Light theme (explicit) ── */
+  [data-theme="light"] {
+    --t-bg: #f4f1ea;
+    --t-green: #1a7a32;
+    --t-dim: #4a8a5a;
+    --t-blue: #1a6bb5;
+    --t-yellow: #8a6d14;
+    --t-red: #c41e1e;
+    --t-cyan: #0a7a7a;
+    --t-white: #2a2a2a;
+    --t-gray: #7a7a7a;
+  }
+
+  /* ── System preference: light (when no explicit theme) ── */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --t-bg: #f4f1ea;
+      --t-green: #1a7a32;
+      --t-dim: #4a8a5a;
+      --t-blue: #1a6bb5;
+      --t-yellow: #8a6d14;
+      --t-red: #c41e1e;
+      --t-cyan: #0a7a7a;
+      --t-white: #2a2a2a;
+      --t-gray: #7a7a7a;
+    }
+  }
+
+  /* ── Light theme in the explorers: their dark translucent fields and panels (bg-black/30…60) turn light ── */
+  [data-theme="light"] :is(.bg-black\/30, .bg-black\/40, .bg-black\/60) { background-color: rgb(0 0 0 / 0.05); }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) :is(.bg-black\/30, .bg-black\/40, .bg-black\/60) { background-color: rgb(0 0 0 / 0.05); }
+  }
+  /* Tooltips, pop-ups, dialogs and sticky headers drawn dark gray (bg-gray-900/950) take the page's background:
+     light in the light theme, still dark inside the dark islands below (3D stages), which redefine --t-bg */
+  [data-theme="light"] :is(.bg-gray-900, .bg-gray-900\/95, .bg-gray-950) { background-color: var(--t-bg); }
+  [data-theme="light"] .bg-gray-900\/95 { box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) :is(.bg-gray-900, .bg-gray-900\/95, .bg-gray-950) { background-color: var(--t-bg); }
+    :root:not([data-theme="dark"]) .bg-gray-900\/95 { box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+  }
+  /* Dark islands (3D stages, shell terminals: black whatever the theme) keep the dark palette inside, so their
+     buttons, labels and panels stay readable */
+  .bg-black, [data-stage] {
+    --t-bg: #0a0a0a; --t-green: #00ff41; --t-dim: #00aa2a; --t-blue: #00d4ff; --t-yellow: #ffff00;
+    --t-red: #ff4444; --t-cyan: #00ffff; --t-white: #e0e0e0; --t-gray: #666666;
+  }
+  :root :is(.bg-black, [data-stage]) .bg-black\/30 { background-color: rgb(0 0 0 / 0.3); }
+  :root :is(.bg-black, [data-stage]) .bg-black\/40 { background-color: rgb(0 0 0 / 0.4); }
+  :root :is(.bg-black, [data-stage]) .bg-black\/60 { background-color: rgb(0 0 0 / 0.6); }
+
+  /* Explorers: a resource just jumped to (related resource, graph, paths…) flashes its title */
+  @keyframes explorerFlash { 0%, 40% { background: color-mix(in srgb, var(--t-yellow) 35%, transparent); } 100% { background: transparent; } }
+  .flash { animation: explorerFlash 1.2s ease-out; border-radius: 3px; }
+
+  ::selection {
+    background: var(--t-green);
+    background: color-mix(in srgb, var(--t-green) 20%, transparent);
+    color: var(--t-green);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--t-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--t-dim);
+    border-radius: 3px;
+  }
+
+  /* Terminal tabs (iTerm2 style) */
+  .terminal-tabs { -ms-overflow-style: none; scrollbar-width: none; }
+  .terminal-tabs::-webkit-scrollbar { display: none; }
+  .terminal-tab {
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 10px;
+    color: var(--t-gray);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  @media (min-width: 640px) {
+    .terminal-tab { padding: 8px 12px; font-size: 12px; }
+  }
+  .terminal-tab:hover { color: var(--t-dim); }
+  .terminal-tab.active { color: var(--t-green); border-bottom-color: var(--t-green); }
+
+  /* Terminal tab dropdown groups */
+  .terminal-tab-group {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+  }
+  .terminal-tab-group-btn {
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 10px;
+    color: var(--t-gray);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  @media (min-width: 640px) {
+    .terminal-tab-group-btn { padding: 8px 12px; font-size: 12px; }
+  }
+  .terminal-tab-group-btn:hover { color: var(--t-dim); }
+  .terminal-tab-group-btn.active {
+    color: var(--t-green);
+    border-bottom-color: var(--t-green);
+  }
+  .terminal-tab-group-btn.active .group-chevron { display: none; }
+  .terminal-tab-dropdown {
+    display: none;
+    position: fixed;
+    min-width: 140px;
+    background: var(--t-bg);
+    border: 1px solid color-mix(in srgb, var(--t-green) 30%, transparent);
+    border-radius: 0 0 6px 6px;
+    z-index: 9999;
+    flex-direction: column;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .terminal-tab-group.open .terminal-tab-dropdown {
+    display: flex;
+  }
+  .terminal-tab-dropdown .terminal-tab {
+    border-bottom: none;
+    padding: 6px 12px;
+    text-align: left;
+    width: 100%;
+  }
+  @media (min-width: 640px) {
+    .terminal-tab-dropdown .terminal-tab { padding: 8px 14px; }
+  }
+  .terminal-tab-dropdown .terminal-tab:hover {
+    background: color-mix(in srgb, var(--t-green) 10%, transparent);
+  }
+  .terminal-tab-dropdown .terminal-tab.active {
+    border-bottom: none;
+    background: color-mix(in srgb, var(--t-green) 15%, transparent);
+  }
+
+  /* Article content styling */
+  .article-content {
+    font-family: inherit;
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: auto;
+  }
+  .article-section + .article-section { margin-top: 1.5rem; }
+  .article-code {
+    border: 1px solid color-mix(in srgb, var(--t-green) 20%, transparent);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+  }
+  .article-code pre {
+    padding: 0.5rem;
+    overflow-x: auto;
+    background: rgba(0,0,0,0.2);
+    color: var(--t-green);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  @media (min-width: 640px) {
+    .article-code pre { font-size: 12px; }
+  }
+  .article-code-lang {
+    font-size: 9px;
+    padding: 2px 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--t-green) 10%, transparent);
+    background: rgba(0,0,0,0.1);
+    color: var(--t-dim);
+  }
+
+  /* Multi-terminal grid */
+  .terminals-grid {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .terminals-grid > * {
+    flex: 1;
+    min-width: 0;
+    max-width: 56rem;
+  }
+  .terminals-grid.multi > * {
+    max-width: none;
+  }
+  @media (max-width: 1024px) {
+    .terminals-grid.multi {
+      flex-direction: column;
+      align-items: center;
+    }
+    .terminals-grid.multi > * {
+      max-width: 56rem;
+      width: 100%;
+    }
+  }
+
+  /* New terminal button */
+  .terminal-new-tab {
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--t-gray);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .terminal-new-tab:hover {
+    color: var(--t-green);
+  }
+
+  /* Drag reorder */
+  .terminal-dragging {
+    opacity: 0.5;
+  }
+  .terminal-drop-before {
+    border-left: 3px solid var(--t-green) !important;
+  }
+  .terminal-drop-after {
+    border-right: 3px solid var(--t-green) !important;
+  }
+
+  /* Terminal maximize */
+  .terminal-maximized {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    height: 100vh !important;
+    display: flex;
+    flex-direction: column;
+  }
+  .terminal-maximized .terminal-body {
+    flex: 1;
+    min-height: 0;
+  }
+  .terminal-body-maximized {
+    height: auto !important;
+  }
+
+  /* Terminal close animation */
+  .terminal-closing {
+    animation: terminalClose 0.4s ease-in forwards;
+  }
+  @keyframes terminalClose {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.01); opacity: 0; }
+  }
+  .terminal-reopen {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 8px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--t-green);
+    background: var(--t-bg);
+    border: 1px solid var(--t-green);
+    border-radius: 6px;
+    cursor: pointer;
+    animation: fadeIn 0.3s ease-out 0.4s both;
+    transition: background 0.15s, color 0.15s;
+  }
+  .terminal-reopen:hover {
+    background: var(--t-green);
+    color: var(--t-bg);
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .terminal-opening {
+    animation: terminalOpen 0.3s ease-out forwards;
+  }
+  @keyframes terminalOpen {
+    0% { transform: scale(0.01); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Mobile accessory bar */
+  .terminal-accessory-bar {
+    display: flex;
+    gap: 4px;
+    padding: 4px 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border-bottom: 1px solid color-mix(in srgb, var(--t-green) 20%, transparent);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .terminal-accessory-bar::-webkit-scrollbar { display: none; }
+  .terminal-accessory-key {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--t-dim);
+    background: color-mix(in srgb, var(--t-green) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--t-green) 25%, transparent);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .terminal-accessory-key:active {
+    color: var(--t-green);
+    background: color-mix(in srgb, var(--t-green) 20%, transparent);
+    border-color: var(--t-green);
+  }
+
+  /* Terminal links */
+  .terminal-output a {
+    color: var(--t-cyan);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .terminal-output a:hover {
+    color: var(--t-blue);
+  }

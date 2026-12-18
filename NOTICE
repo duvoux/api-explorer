@@ -1,0 +1,9 @@
+api-explorer
+Copyright (c) 2025-2026 Julien Duvoux. Code under the MIT license (see LICENSE).
+
+Third-party content:
+
+- npm dependencies (Astro, Tailwind CSS) keep their own licenses; they are not copied into this repository.
+- The bridge (public/api/api-bridge.py) uses only the Python standard library. Its standalone builds bundle a
+  Python interpreter through PyInstaller (Python Software Foundation License; PyInstaller's bootloader is
+  under the GPL with an exception that allows distributing the bundled program under its own license).
