@@ -1,6 +1,6 @@
 [package]
 name = "api-explorer"
-version = "1.0.0"
+version = "1.1.0"
 description = "API Explorer: the /api HTTP client of duvoux.net as a desktop app, with its bridge inside"
 license = "MIT"
 edition = "2021"
