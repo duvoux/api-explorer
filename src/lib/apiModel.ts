@@ -23,7 +23,7 @@ export interface Folder { kind: 'folder'; id: string; name: string; items: Item[
 export type Item = Req | Folder;
 export interface Collection { id: string; name: string; items: Item[]; vars: KV[]; auth: Auth; open?: boolean; doc?: string }
 export interface Env { id: string; name: string; vars: KV[] }
-export interface HistoryEntry { at: number; req: Req; status: number; ms: number; size: number; via: 'bridge' | 'direct'; error?: string }
+export interface HistoryEntry { at: number; req: Req; status: number; ms: number; size: number; via: 'bridge' | 'direct' | 'demo'; error?: string }
 export interface Workspace {
   v: 1; collections: Collection[]; envs: Env[]; activeEnv: string; globals: KV[]; history: HistoryEntry[];
   /** the request in the editor, and where it was saved from (collection id + item id) */

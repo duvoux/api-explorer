@@ -32,7 +32,7 @@ const S = {
     confirmDelete: 'Supprimer « {n} » ?', promptName: 'Nom :', newReqName: 'nouvelle requête', newFolderName: 'dossier', newColName: 'ma collection',
     env: 'env.', noEnv: '— aucun —', manageEnv: '{{ }} variables',
     unsaved: 'non enregistrée', saveTo: '💾 enregistrer dans…', savedIn: 'dans', autosave: 'modifications enregistrées automatiquement dans la collection',
-    newReq: '+ nouvelle', send: 'Envoyer', cancel: 'Annuler', sending: 'envoi…', viaBridge: 'via le pont', viaDirect: 'en direct',
+    newReq: '+ nouvelle', send: 'Envoyer', cancel: 'Annuler', sending: 'envoi…', viaBridge: 'via le pont', viaDirect: 'en direct', viaDemo: 'démo hors ligne (dans la page)', demoBtn: '▶ démo hors ligne', demoT: 'Essayer sans réseau : l’environnement « démo hors ligne » envoie la collection de démo vers https://demo.local, un faux serveur qui répond dans cette page (rien ne sort du navigateur).', demoOn: 'démo hors ligne active : https://demo.local répond dans la page', demoOff: '■ quitter la démo',
     tParams: 'paramètres', tHeaders: 'en-têtes', tBody: 'corps', tAuth: 'auth', tSettings: 'réglages', tDoc: 'notes',
     key: 'clé', value: 'valeur', namePh: 'nom de la requête',
     bNone: 'aucun', bJson: 'JSON', bText: 'texte', bXml: 'XML', bForm: 'formulaire', bMultipart: 'multipart', bGraphql: 'GraphQL',
@@ -93,7 +93,7 @@ const S = {
     confirmDelete: 'Delete “{n}”?', promptName: 'Name:', newReqName: 'new request', newFolderName: 'folder', newColName: 'my collection',
     env: 'env.', noEnv: '— none —', manageEnv: '{{ }} variables',
     unsaved: 'unsaved', saveTo: '💾 save to…', savedIn: 'in', autosave: 'changes are saved to the collection automatically',
-    newReq: '+ new', send: 'Send', cancel: 'Cancel', sending: 'sending…', viaBridge: 'through the bridge', viaDirect: 'direct',
+    newReq: '+ new', send: 'Send', cancel: 'Cancel', sending: 'sending…', viaBridge: 'through the bridge', viaDirect: 'direct', viaDemo: 'offline demo (in the page)', demoBtn: '▶ offline demo', demoT: 'Try it without network: the “offline demo” environment sends the demo collection to https://demo.local, a fake server that answers inside this page (nothing leaves the browser).', demoOn: 'offline demo on: https://demo.local answers inside the page', demoOff: '■ leave the demo',
     tParams: 'params', tHeaders: 'headers', tBody: 'body', tAuth: 'auth', tSettings: 'settings', tDoc: 'notes',
     key: 'key', value: 'value', namePh: 'request name',
     bNone: 'none', bJson: 'JSON', bText: 'text', bXml: 'XML', bForm: 'form', bMultipart: 'multipart', bGraphql: 'GraphQL',
@@ -154,7 +154,7 @@ const S = {
     confirmDelete: '¿Eliminar «{n}»?', promptName: 'Nombre:', newReqName: 'nueva petición', newFolderName: 'carpeta', newColName: 'mi colección',
     env: 'ent.', noEnv: '— ninguno —', manageEnv: '{{ }} variables',
     unsaved: 'sin guardar', saveTo: '💾 guardar en…', savedIn: 'en', autosave: 'los cambios se guardan automáticamente en la colección',
-    newReq: '+ nueva', send: 'Enviar', cancel: 'Cancelar', sending: 'enviando…', viaBridge: 'por el puente', viaDirect: 'directo',
+    newReq: '+ nueva', send: 'Enviar', cancel: 'Cancelar', sending: 'enviando…', viaBridge: 'por el puente', viaDirect: 'directo', viaDemo: 'demo sin conexión (en la página)', demoBtn: '▶ demo sin conexión', demoT: 'Probar sin red: el entorno «demo sin conexión» envía la colección de demo a https://demo.local, un servidor falso que responde dentro de esta página (nada sale del navegador).', demoOn: 'demo sin conexión activa: https://demo.local responde dentro de la página', demoOff: '■ salir de la demo',
     tParams: 'parámetros', tHeaders: 'cabeceras', tBody: 'cuerpo', tAuth: 'auth', tSettings: 'ajustes', tDoc: 'notas',
     key: 'clave', value: 'valor', namePh: 'nombre de la petición',
     bNone: 'ninguno', bJson: 'JSON', bText: 'texto', bXml: 'XML', bForm: 'formulario', bMultipart: 'multipart', bGraphql: 'GraphQL',
@@ -212,6 +212,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       <span id="api-mode" class="font-bold"></span>
       <span id="api-mode-note" class="text-terminal-dim text-xs"></span>
       <span class="ml-auto flex gap-2">
+        <button id="api-demo" class={btn} type="button" title={S.demoT}>{S.demoBtn}</button>
         <button id="api-conn-toggle" class={btn} type="button">{S.connectBtn}</button>
         <button id="api-disconnect" class={btn} type="button" hidden>{S.disconnect}</button>
       </span>
@@ -338,6 +339,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     bridgeInfo, direct, effectiveAuth, loadBridge, loadStore, prepare, saveBridge, saveStore, viaBridge, wsBridge, wsDirect, BridgeError, SendFailure,
     type Answer, type Bridge, type BridgeInfo, type Files, type Prepared, type WsClient,
   } from '../lib/apiSend';
+  import { DEMO_URL, demoSend, demoWs, isDemo } from '../lib/apiDemo';
   import { hexDump, jsonHtml, jsonPath, kindOf, prettyMarkup, statusClass } from '../lib/apiView';
 
   const root = document.getElementById('api')!;
@@ -367,9 +369,11 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     W.draft = home ? undefined : cur;
     W.draftFrom = home;
     clearTimeout(saveTimer);
-    const go = () => saveWorkspace(W, () => toast(T.quota));
+    const go = () => { saveTimer = 0; saveWorkspace(W, () => toast(T.quota)); };
     if (now) go(); else saveTimer = window.setTimeout(go, 300);
   }
+  // a save still waiting when the tab closes or reloads
+  addEventListener('pagehide', () => { if (saveTimer) persist(true); });
   function ctx(): { col: Collection | null; path: Folder[] } {
     if (!home) return { col: null, path: [] };
     const f = findItem(W, home.col, home.id);
@@ -582,8 +586,32 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const sel = $<HTMLSelectElement>('api-env');
     sel.innerHTML = `<option value="">${esc(T.noEnv)}</option>` + W.envs.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
     sel.value = W.envs.some((e) => e.id === W.activeEnv) ? W.activeEnv : '';
+    renderDemo();
   }
-  $('api-env').addEventListener('change', () => { W.activeEnv = $<HTMLSelectElement>('api-env').value; persist(); renderResolved(); renderPanel(); });
+  $('api-env').addEventListener('change', () => { W.activeEnv = $<HTMLSelectElement>('api-env').value; persist(); renderResolved(); renderPanel(); renderDemo(); });
+  // offline demo: an environment whose base_url is https://demo.local (answered inside the page)
+  function demoEnv() { return W.envs.find((e) => e.vars.some((v) => v.k === 'base_url' && v.on && isDemo(v.v))); }
+  function renderDemo() {
+    const on = !!W.activeEnv && demoEnv()?.id === W.activeEnv;
+    const b = $('api-demo');
+    b.textContent = on ? T.demoOff : T.demoBtn;
+    b.title = on ? T.demoOn : T.demoT;
+    b.classList.toggle('text-terminal-cyan', on);
+  }
+  $('api-demo').addEventListener('click', () => {
+    let e = demoEnv();
+    if (e && W.activeEnv === e.id) {
+      W.activeEnv = W.envs.find((x) => x.id !== e!.id && x.name === 'demo')?.id ?? '';
+    } else {
+      if (!e) {
+        const tok = W.envs.find((x) => x.name === 'demo')?.vars.find((v) => v.k === 'token');
+        e = { id: uid(), name: 'offline demo · demo.local', vars: [{ k: 'base_url', v: DEMO_URL, on: true }, { k: 'token', v: tok?.v || 'my-secret-token', on: true, secret: true }] };
+        W.envs.push(e);
+      }
+      W.activeEnv = e.id;
+    }
+    persist(); renderEnv(); renderResolved(); renderPanel();
+  });
 
   function renderWhere() {
     const c = ctx();
@@ -1028,17 +1056,17 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const ctl = inflight;
     const timer = setTimeout(() => ctl.abort(), (p.settings.timeout + (bridge ? 5 : 0)) * 1000);
     $('api-send').textContent = T.cancel;
-    $('api-resp').innerHTML = `<p class="text-terminal-dim text-xs animate-pulse">${esc(T.sending)} ${esc(bridge ? T.viaBridge : T.viaDirect)}</p>`;
+    $('api-resp').innerHTML = `<p class="text-terminal-dim text-xs animate-pulse">${esc(T.sending)} ${esc(isDemo(p.url) ? T.viaDemo : bridge ? T.viaBridge : T.viaDirect)}</p>`;
     const t0 = Date.now();
     try {
-      answer = bridge ? await viaBridge(bridge, p, ctl.signal) : await direct(p, ctl.signal);
+      answer = isDemo(p.url) ? await demoSend(p, ctl.signal) : bridge ? await viaBridge(bridge, p, ctl.signal) : await direct(p, ctl.signal);
     } catch (e) {
       failure = e instanceof SendFailure ? e : (e as Error).name === 'AbortError' ? new SendFailure(Date.now() - t0 >= p.settings.timeout * 1000 ? `timeout (${p.settings.timeout} s)` : 'cancelled', 'timeout') : new SendFailure((e as Error).message, 'request');
     } finally { clearTimeout(timer); inflight = null; }
     // history: the request as written (its {{variables}} unresolved), its result
     const h = clone(cur); h.id = uid();
     for (const pt of h.body.parts) delete pt.fid;
-    W.history.unshift({ at: Date.now(), req: h, status: answer?.status ?? 0, ms: answer?.timing.total ?? 0, size: answer?.size ?? 0, via: bridge ? 'bridge' : 'direct', ...(failure ? { error: failure.message } : {}) });
+    W.history.unshift({ at: Date.now(), req: h, status: answer?.status ?? 0, ms: answer?.timing.total ?? 0, size: answer?.size ?? 0, via: answer?.via ?? (bridge ? 'bridge' : 'direct'), ...(failure ? { error: failure.message } : {}) });
     W.history.length = Math.min(W.history.length, HISTORY_MAX);
     persist();
     if (side === 'hist') renderHist();
@@ -1072,7 +1100,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         <span class="${statusClass(a.status)} font-bold text-base">${a.opaqueRedirect ? '3xx' : a.status} ${esc(a.reason)}</span>
         <span>⏱ ${fmtMs(a.timing.total)}</span>
         <span>⇩ ${fmtSize(a.size)}${a.wireSize && a.wireSize !== a.size ? ` <span class="text-terminal-dim">(${esc(fmt(T.wire, { n: fmtSize(a.wireSize) }))})</span>` : ''}</span>
-        <span class="text-terminal-dim text-xs">${esc(a.via === 'bridge' ? T.viaBridge : T.viaDirect)}${a.httpVersion ? ' · ' + esc(a.httpVersion) : ''}${a.peer ? ` · ${esc(T.peer)} ${esc(a.peer)}` : ''}${a.tls ? ` · ${esc(a.tls.version)}${a.tls.verified ? '' : ' ⚠'}` : ''}${a.redirects?.length ? ` · ${a.redirects.length} ${esc(T.redirects)}` : ''}</span>
+        <span class="text-terminal-dim text-xs">${esc(a.via === 'bridge' ? T.viaBridge : a.via === 'demo' ? T.viaDemo : T.viaDirect)}${a.httpVersion ? ' · ' + esc(a.httpVersion) : ''}${a.peer ? ` · ${esc(T.peer)} ${esc(a.peer)}` : ''}${a.tls ? ` · ${esc(a.tls.version)}${a.tls.verified ? '' : ' ⚠'}` : ''}${a.redirects?.length ? ` · ${a.redirects.length} ${esc(T.redirects)}` : ''}</span>
       </div>
       ${a.truncated ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(fmt(T.truncated, { n: fmtSize(a.size) }))}</p>` : ''}
       ${a.opaqueRedirect ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(T.opaque)}</p>` : ''}
@@ -1188,7 +1216,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     if (auth.type === 'bearer' && auth.token) headers.push(['Authorization', `${auth.prefix || 'Bearer'} ${resolve(auth.token, sc, missing, secrets)}`]);
     const protocols = String((cur as any).protocols ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     wsLog = []; wsState = '…';
-    wsAdd('sys', 'info', `${bridge ? T.viaBridge : T.viaDirect} → ${mask(url, secrets)}`);
+    wsAdd('sys', 'info', `${isDemo(url) ? T.viaDemo : bridge ? T.viaBridge : T.viaDirect} → ${mask(url, secrets)}`);
     const ev = {
       open: (i: { status?: string; protocol?: string; ms: number }) => { wsState = 'open'; wsAdd('sys', 'open', fmt(T.wsOpen, { ms: i.ms }) + (i.status ? ` · ${i.status}` : '') + (i.protocol ? ` · ${i.protocol}` : '')); renderEditor(); },
       message: (k: 'text' | 'binary', d: string, at: number) => wsAdd('in', k, d, at),
@@ -1196,7 +1224,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       error: (m: string) => { ws = null; wsState = ''; wsAdd('sys', 'error', m); renderEditor(); },
     };
     if (!bridge && location.protocol === 'https:' && /^ws:\/\//i.test(url) && !/^ws:\/\/(localhost|127\.|\[::1\])/i.test(url)) { ev.error(T.errMixed); return; }
-    ws = bridge ? wsBridge(bridge, url, headers, protocols, cur.settings?.verify ?? true, ev) : wsDirect(url, protocols, ev);
+    ws = isDemo(url) ? demoWs(url, ev) : bridge ? wsBridge(bridge, url, headers, protocols, cur.settings?.verify ?? true, ev) : wsDirect(url, protocols, ev);
     renderEditor();
   }
   function renderWs() {

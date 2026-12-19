@@ -82,7 +82,7 @@ export async function prepare(req: Req, scope: Scope, auth: Auth, files: Files):
   // auth (its secrets are masked on display, whether they come from a variable or not)
   const a: Auth = { ...auth };
   for (const f of ['token', 'prefix', 'user', 'pass', 'key', 'value', 'accessKey', 'secretKey', 'sessionToken', 'region', 'service'] as const) if (a[f] !== undefined) (a as any)[f] = R(a[f]);
-  for (const f of ['token', 'pass', 'value', 'secretKey', 'sessionToken'] as const) if (a[f]) secrets.add(a[f]!);
+  for (const f of ['token', 'pass', 'value', 'secretKey', 'sessionToken'] as const) if (a[f] && !/^\{\{[^{}]+\}\}$/.test(a[f]!)) secrets.add(a[f]!);
   // body
   const b = req.body;
   let body: Uint8Array | null = null, ctype = '';
@@ -163,7 +163,7 @@ export async function prepare(req: Req, scope: Scope, auth: Auth, files: Files):
 // ── sending ──
 export interface Timing { dns?: number; connect?: number; tls?: number; send?: number; wait?: number; download?: number; total: number }
 export interface Answer {
-  via: 'bridge' | 'direct'; status: number; reason: string; httpVersion?: string; headers: [string, string][]; body: Uint8Array;
+  via: 'bridge' | 'direct' | 'demo'; status: number; reason: string; httpVersion?: string; headers: [string, string][]; body: Uint8Array;
   size: number; wireSize?: number; decoded?: boolean; truncated?: boolean; timing: Timing; url: string;
   redirects?: { status: number; url: string; location: string; ms: number; cookies?: string[] }[]; peer?: string;
   tls?: { version: string; cipher: string; verified: boolean; cert: { subject: string; issuer: string; notBefore: string; notAfter: string; san: string[] } | null } | null;
