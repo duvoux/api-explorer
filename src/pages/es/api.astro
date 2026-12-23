@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ApiExplorer from '../../components/ApiExplorer.astro';
+import ToolIntro from '../../components/ToolIntro.astro';
 ---
 
 <Layout lang="es" title="HTTP / API" description="Un cliente HTTP y de API en el navegador, al estilo Postman: todos los métodos, cabeceras, parámetros, cuerpos JSON / formulario / multipart / GraphQL, auth Bearer, Basic, clave de API y AWS SigV4, variables y entornos, colecciones, historial, importación y exportación Postman, OpenAPI y curl, WebSocket. En directo o mediante un pequeño puente local.">
@@ -12,8 +13,8 @@ import ApiExplorer from '../../components/ApiExplorer.astro';
           <a href="/en/api" class="text-xs border border-terminal-yellow/50 text-terminal-yellow hover:bg-terminal-yellow/10 px-3 py-1 rounded">English</a>
       </div>
     </div>
-    <h1 class="text-3xl text-terminal-green font-bold mb-2">🛰️ Cliente HTTP / API</h1>
-    <p class="text-terminal-dim text-sm mb-6">Componga y envíe sus peticiones HTTP: todos los métodos, parámetros de URL, cabeceras, cuerpos (JSON, texto, XML, formulario, multipart con archivos, GraphQL), autenticación (Bearer, Basic, clave de API, AWS Signature V4 calculada en su navegador), variables {'{{base_url}}'} y entornos, colecciones y carpetas, historial. La respuesta: estado, tiempos (DNS, TCP, TLS, espera, recepción), tamaño, cabeceras, cookies, cuerpo formateado (JSON coloreado con filtro, XML, HTML en vista previa aislada, imágenes, hexadecimal) y su equivalente curl. Importación y exportación: colecciones y entornos de Postman v2.1, OpenAPI 3 y Swagger 2 (JSON o YAML), curl en ambos sentidos (pegue un curl en la URL). También WebSocket. Sin instalar nada, la página envía en directo desde su navegador (con los límites de CORS); con el pequeño puente local en Python, desde su máquina, sin límites: cualquier host, interno o en HTTP incluido, todas las cabeceras, todas las cookies. Sus datos se quedan en su navegador.</p>
+    <ToolIntro lang="es" mark="🛰️" title="Cliente HTTP / API" lead="Componga una petición HTTP, envíela y lea la respuesta. Nada que instalar para empezar."
+      text={`Componga y envíe sus peticiones HTTP: todos los métodos, parámetros de URL, cabeceras, cuerpos (JSON, texto, XML, formulario, multipart con archivos, GraphQL), autenticación (Bearer, Basic, clave de API, AWS Signature V4 calculada en su navegador), variables {{base_url}} y entornos, colecciones y carpetas, historial. La respuesta: estado, tiempos (DNS, TCP, TLS, espera, recepción), tamaño, cabeceras, cookies, cuerpo formateado (JSON coloreado con filtro, XML, HTML en vista previa aislada, imágenes, hexadecimal) y su equivalente curl. Importación y exportación: colecciones y entornos de Postman v2.1, OpenAPI 3 y Swagger 2 (JSON o YAML), curl en ambos sentidos (pegue un curl en la URL). También WebSocket. Sin instalar nada, la página envía en directo desde su navegador (con los límites de CORS); con el pequeño puente local en Python, desde su máquina, sin límites: cualquier host, interno o en HTTP incluido, todas las cabeceras, todas las cookies. Sus datos se quedan en su navegador.`} />
     <ApiExplorer lang="es" />
   </main>
 </Layout>

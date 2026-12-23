@@ -1,0 +1,11 @@
+---
+// Title and introduction of a technical tool: the full paragraph in the terminal look, a sentence and the rest on
+// request in the control-room look. The paragraphs stay right after the title: explorerChrome.ts folds them with it.
+interface Props { lang: 'fr' | 'en' | 'es'; mark?: string; title: string; lead: string; text: string }
+const { lang, mark, title, lead, text } = Astro.props;
+const more = { fr: 'Tout ce que fait cet outil', en: 'Everything this tool does', es: 'Todo lo que hace esta herramienta' }[lang];
+---
+<h1 class="text-3xl text-terminal-green font-bold mb-2">{mark && <span class="lk-skip">{mark} </span>}{title}</h1>
+<p class="lk-only lk-lead">{lead}</p>
+<p class="lk-skip text-terminal-dim text-sm mb-6">{text}</p>
+<details class="lk-only lk-more"><summary>{more}</summary><p>{text}</p></details>

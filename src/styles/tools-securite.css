@@ -1,0 +1,59 @@
+/* The /<tool>/securite pages in the control room: long texts to read. One calm column of 68 characters, its contents
+   beside it, the bridge's fingerprint in one block, the guards as a two-column table. */
+html.topic-theme[data-topic='tools'] main:has(.sc) { max-width: 1080px; }
+html.topic-theme[data-topic='tools'] main .sc { font-size: 1.0625rem; line-height: 1.65; color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main .sc > * { margin: 0; min-width: 0; }
+html.topic-theme[data-topic='tools'] main .sc h1 { margin-top: clamp(8px, 4vh, 40px); font-size: clamp(2.125rem, 4.6vw, 3.25rem); font-weight: 600; letter-spacing: -0.042em; line-height: 1.05; }
+html.topic-theme[data-topic='tools'] main .sc h1 + p { margin-top: 16px; color: var(--lk-soft); font-size: 1.1875rem; line-height: 1.55; text-wrap: pretty; }
+html.topic-theme[data-topic='tools'] main .sc h1 + p + p { margin-top: 14px; font-size: 0.9375rem; }
+html.topic-theme[data-topic='tools'] main .sc a { color: var(--t-blue); text-underline-offset: 3px; overflow-wrap: anywhere; }
+html.topic-theme[data-topic='tools'] main .sc > .lk-art { max-width: 38rem; margin: 34px 0 6px; }
+
+/* ── contents ── */
+html.topic-theme[data-topic='tools'] .sc-toc { font-size: 0.9375rem; line-height: 1.4; }
+html.topic-theme[data-topic='tools'] .sc-toc summary { font-weight: 600; }
+html.topic-theme[data-topic='tools'] main .sc-toc a { display: block; padding: 7px 0 7px 14px; border-left: 2px solid var(--lk-line); color: var(--lk-soft); text-decoration: none; }
+html.topic-theme[data-topic='tools'] main .sc-toc a:hover { color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main .sc-toc a[aria-current] { border-color: var(--lk-main); color: var(--lk-ink); font-weight: 500; }
+@media (min-width: 1100px) {
+  html.topic-theme[data-topic='tools'] main .sc { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 72px; }
+  html.topic-theme[data-topic='tools'] main .sc > * { grid-column: 1; max-width: 68ch; }
+  html.topic-theme[data-topic='tools'] main .sc > .sc-toc { grid-column: 2; grid-row: 1 / span 60; align-self: start; position: sticky; top: 88px; margin-top: clamp(8px, 4vh, 40px); }
+  html.topic-theme[data-topic='tools'] .sc-toc summary { margin-bottom: 8px; list-style: none; pointer-events: none; }
+  html.topic-theme[data-topic='tools'] .sc-toc summary::-webkit-details-marker { display: none; }
+}
+@media (max-width: 1099px) {
+  html.topic-theme[data-topic='tools'] main .sc { max-width: 68ch; margin: 0 auto; }
+  html.topic-theme[data-topic='tools'] main .sc > .sc-toc { margin-top: 20px; padding: 4px 16px; border: 1px solid var(--lk-line); border-radius: 11px; background: var(--lk-panel); }
+  html.topic-theme[data-topic='tools'] .sc-toc summary { padding: 10px 0; }
+  html.topic-theme[data-topic='tools'] .sc-toc ul { padding-bottom: 12px; }
+  html.topic-theme[data-topic='tools'] main .sc-toc a { padding: 10px 0 10px 14px; }
+}
+
+/* ── the bridge's fingerprint ── */
+html.topic-theme[data-topic='tools'] main .sc > section.border { margin-top: 30px; padding: 18px 20px; font-size: 0.9375rem; line-height: 1.5; }
+html.topic-theme[data-topic='tools'] main .sc > section.border > * { margin: 0 0 10px; }
+html.topic-theme[data-topic='tools'] main .sc > section.border > :last-child { margin-bottom: 0; }
+html.topic-theme[data-topic='tools'] main .sc > section.border code { display: block; padding: 9px 13px; border: 1px solid var(--lk-line); border-radius: 8px; background: var(--lk-deep); color: var(--lk-ink); font-size: 0.8125rem; line-height: 1.6; }
+
+/* ── text ── */
+html.topic-theme[data-topic='tools'] main .sc > section:not(.border) { margin-top: 44px; }
+html.topic-theme[data-topic='tools'] main .sc h2 { margin-bottom: 14px; font-size: 1.625rem; letter-spacing: -0.03em; line-height: 1.2; scroll-margin-top: 84px; }
+html.topic-theme[data-topic='tools'] main .sc section:not(.border) p { margin-bottom: 14px; text-wrap: pretty; }
+html.topic-theme[data-topic='tools'] main .sc ul:not(.sc-toc ul) { margin: 0; padding-left: 1.2em; list-style: disc; }
+html.topic-theme[data-topic='tools'] main .sc ul:not(.sc-toc ul) > li { margin: 0 0 12px; padding-left: 4px; }
+html.topic-theme[data-topic='tools'] main .sc li::marker { color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] main .sc .sc-code { padding: 1px 5px; border-radius: 5px; background: var(--lk-mark); font-family: var(--lk-mono); font-size: 0.86em; overflow-wrap: anywhere; }
+html.topic-theme[data-topic='tools'] main .sc dl.grid { gap: 0; font-size: 1rem; line-height: 1.6; border-top: 1px solid var(--lk-rule); }
+html.topic-theme[data-topic='tools'] main .sc dl.grid dt { padding: 14px 20px 14px 0; color: var(--lk-ink); font-weight: 600; line-height: 1.4; }
+html.topic-theme[data-topic='tools'] main .sc dl.grid dd { padding: 14px 0; color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main .sc dl.grid > * { border-bottom: 1px solid var(--lk-line); }
+@media (max-width: 639px) {
+  html.topic-theme[data-topic='tools'] main .sc dl.grid dt { padding-bottom: 2px; border-bottom: 0; }
+  html.topic-theme[data-topic='tools'] main .sc dl.grid dd { padding-top: 0; }
+}
+@media (min-width: 640px) { html.topic-theme[data-topic='tools'] main .sc dl.grid { grid-template-columns: 11rem minmax(0, 1fr); } }
+html.topic-theme[data-topic='tools'] main .sc dl:not(.grid) > div { padding: 13px 0; border-top: 1px solid var(--lk-line); }
+html.topic-theme[data-topic='tools'] main .sc dl:not(.grid) dt { color: var(--lk-ink); font-weight: 600; }
+html.topic-theme[data-topic='tools'] main .sc > p:last-child:not(h1 + p + p) { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--lk-line); }
+html.topic-theme[data-topic='tools'] main .sc { overflow-wrap: anywhere; }

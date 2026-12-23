@@ -1,0 +1,36 @@
+---
+// Contents of a long reading page in the control-room look, from its headings: beside the text on a wide screen,
+// folded above it otherwise. The part being read is marked.
+import '../styles/tools-securite.css';
+import { slug } from '../lib/reading';
+interface Props { lang: 'fr' | 'en' | 'es'; items: string[] }
+const { lang, items } = Astro.props;
+const title = { fr: 'Sur cette page', en: 'On this page', es: 'En esta página' }[lang];
+---
+<nav class="lk-only sc-toc" aria-label={title}>
+  <details open><summary>{title}</summary>
+    <ul>{items.map((h) => <li><a href={`#${slug(h)}`}>{h}</a></li>)}</ul>
+  </details>
+</nav>
+<script>
+  const nav = document.querySelector<HTMLElement>('.sc-toc');
+  if (nav) {
+    const d = nav.querySelector('details')!;
+    const wide = matchMedia('(min-width: 1100px)');
+    const fold = () => { d.open = wide.matches; };
+    fold();
+    wide.addEventListener('change', fold);
+    const links = [...nav.querySelectorAll('a')];
+    const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+    links.forEach((a) => a.addEventListener('click', () => { if (!wide.matches) d.open = false; }));
+    let queued = 0;
+    const mark = () => {
+      queued = 0;
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      const i = end ? heads.length - 1 : Math.max(0, heads.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * 0.3));
+      links.forEach((a, k) => { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    addEventListener('scroll', () => { queued ||= requestAnimationFrame(mark); }, { passive: true });
+    mark();
+  }
+</script>

@@ -7,3 +7,7 @@ Third-party content:
 - The bridge (public/api/api-bridge.py) uses only the Python standard library. Its standalone builds bundle a
   Python interpreter through PyInstaller (Python Software Foundation License; PyInstaller's bootloader is
   under the GPL with an exception that allows distributing the bundled program under its own license).
+
+- Geist and Geist Mono (https://github.com/vercel/geist-font), the fonts of the built page and the desktop app,
+  from the npm packages @fontsource/geist and @fontsource/geist-mono: SIL Open Font License 1.1. They are not
+  copied into this repository.

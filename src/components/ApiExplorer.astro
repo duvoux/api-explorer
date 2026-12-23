@@ -8,12 +8,16 @@ interface Props {
   lang: 'fr' | 'en' | 'es';
 }
 const { lang } = Astro.props;
+import '../styles/look.css';
+import '../styles/look-tools.css';
+import '../styles/tools-api.css';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const bridgeHash = createHash('sha256').update(readFileSync('public/api/api-bridge.py')).digest('hex').slice(0, 10);
 
 const S = {
   fr: {
+    whyShort: 'Le pont envoie la requête depuis votre machine : plus de CORS, tous les en-têtes, votre réseau interne.', whyMore: 'Pourquoi un pont, et comment il est protégé', page: 'cette page', target: 'le serveur', more: 'actions', idleDirect: 'Votre navigateur appelle le serveur, qui doit l’autoriser (CORS).', idleBridge: 'Le pont appelle le serveur depuis votre machine, sans limite du navigateur.', idleDemo: 'Un serveur de démonstration répond dans la page : rien ne sort du navigateur.', sendHint: 'Ctrl / ⌘ + Entrée pour envoyer.',
     connectTitle: 'Pont local (facultatif)', modeDirect: 'direct', modeDirectNote: 'fetch depuis votre navigateur : CORS, en-têtes interdits, HTTPS seulement',
     modeBridge: 'pont', connectBtn: '⇄ brancher le pont', hideBtn: 'masquer', disconnect: 'débrancher',
     step1: 'Téléchargez le pont', step1b: '(Python 3.8+, bibliothèque standard seulement, rien à installer).',
@@ -60,7 +64,7 @@ const S = {
     dropped: 'En-têtes ignorés par le navigateur : {h} (le pont les envoie).',
     opaque: 'Redirection non suivie : le navigateur en cache la cible et le statut. Cochez « suivre les redirections » ou branchez le pont.',
     wsConnect: 'Connecter', wsDisconnect: 'Déconnecter', wsSend: 'envoyer', wsPh: 'message (texte ou JSON) — Ctrl / ⌘ + Entrée', wsProtocols: 'sous-protocoles (séparés par des virgules)',
-    wsOpen: 'ouvert en {ms} ms', wsClosed: 'fermé ({c})', wsHeadersDirect: 'En direct, le navigateur n’envoie pas d’en-têtes personnalisés : seul le pont le peut.', wsClear: 'vider', wsIdle: 'Non connecté.',
+    wsLive: 'Ouvert', wsOpen: 'ouvert en {ms} ms', wsClosed: 'fermé ({c})', wsHeadersDirect: 'En direct, le navigateur n’envoie pas d’en-têtes personnalisés : seul le pont le peut.', wsClear: 'vider', wsIdle: 'Non connecté.',
     close: 'fermer', importTitle: 'Importer',
     importHelp: 'Collez une commande curl, une collection ou un environnement Postman (v2.0 / v2.1), un document OpenAPI 3 ou Swagger 2 (JSON ou YAML), ou un export de cette page. Ou choisissez / déposez un fichier.',
     importBtn: 'importer', imported: 'Importé : {w}', importedCurl: 'Requête chargée dans l’éditeur.',
@@ -75,6 +79,7 @@ const S = {
     agoS: 'à l’instant', agoM: 'il y a {n} min', agoH: 'il y a {n} h', agoD: 'il y a {n} j',
   },
   en: {
+    whyShort: 'The bridge sends the request from your machine: no CORS, every header, your internal network.', whyMore: 'Why a bridge, and how it is protected', page: 'this page', target: 'the server', more: 'actions', idleDirect: 'Your browser calls the server, which has to allow it (CORS).', idleBridge: 'The bridge calls the server from your machine, without the browser’s limits.', idleDemo: 'A demo server answers inside the page: nothing leaves the browser.', sendHint: 'Ctrl / ⌘ + Enter to send.',
     connectTitle: 'Local bridge (optional)', modeDirect: 'direct', modeDirectNote: 'fetch from your browser: CORS, forbidden headers, HTTPS only',
     modeBridge: 'bridge', connectBtn: '⇄ plug the bridge in', hideBtn: 'hide', disconnect: 'unplug',
     step1: 'Download the bridge', step1b: '(Python 3.8+, standard library only, nothing to install).',
@@ -121,7 +126,7 @@ const S = {
     dropped: 'Headers ignored by the browser: {h} (the bridge sends them).',
     opaque: 'Redirect not followed: the browser hides its target and status. Tick “follow redirects” or plug the bridge in.',
     wsConnect: 'Connect', wsDisconnect: 'Disconnect', wsSend: 'send', wsPh: 'message (text or JSON) — Ctrl / ⌘ + Enter', wsProtocols: 'subprotocols (comma-separated)',
-    wsOpen: 'open in {ms} ms', wsClosed: 'closed ({c})', wsHeadersDirect: 'Direct: the browser sends no custom headers; only the bridge can.', wsClear: 'clear', wsIdle: 'Not connected.',
+    wsLive: 'Open', wsOpen: 'open in {ms} ms', wsClosed: 'closed ({c})', wsHeadersDirect: 'Direct: the browser sends no custom headers; only the bridge can.', wsClear: 'clear', wsIdle: 'Not connected.',
     close: 'close', importTitle: 'Import',
     importHelp: 'Paste a curl command, a Postman collection or environment (v2.0 / v2.1), an OpenAPI 3 or Swagger 2 document (JSON or YAML), or an export of this page. Or choose / drop a file.',
     importBtn: 'import', imported: 'Imported: {w}', importedCurl: 'Request loaded into the editor.',
@@ -136,6 +141,7 @@ const S = {
     agoS: 'just now', agoM: '{n} min ago', agoH: '{n} h ago', agoD: '{n} d ago',
   },
   es: {
+    whyShort: 'El puente envía la petición desde su máquina: sin CORS, con todas las cabeceras y su red interna.', whyMore: 'Por qué un puente y cómo está protegido', page: 'esta página', target: 'el servidor', more: 'acciones', idleDirect: 'Su navegador llama al servidor, que debe autorizarlo (CORS).', idleBridge: 'El puente llama al servidor desde su máquina, sin los límites del navegador.', idleDemo: 'Un servidor de demostración responde en la página: nada sale del navegador.', sendHint: 'Ctrl / ⌘ + Intro para enviar.',
     connectTitle: 'Puente local (opcional)', modeDirect: 'directo', modeDirectNote: 'fetch desde su navegador: CORS, cabeceras prohibidas, solo HTTPS',
     modeBridge: 'puente', connectBtn: '⇄ conectar el puente', hideBtn: 'ocultar', disconnect: 'desconectar',
     step1: 'Descargue el puente', step1b: '(Python 3.8+, solo la biblioteca estándar, nada que instalar).',
@@ -182,7 +188,7 @@ const S = {
     dropped: 'Cabeceras ignoradas por el navegador: {h} (el puente las envía).',
     opaque: 'Redirección no seguida: el navegador oculta su destino y su estado. Marque «seguir las redirecciones» o conecte el puente.',
     wsConnect: 'Conectar', wsDisconnect: 'Desconectar', wsSend: 'enviar', wsPh: 'mensaje (texto o JSON) — Ctrl / ⌘ + Intro', wsProtocols: 'subprotocolos (separados por comas)',
-    wsOpen: 'abierto en {ms} ms', wsClosed: 'cerrado ({c})', wsHeadersDirect: 'En directo, el navegador no envía cabeceras personalizadas: solo el puente puede.', wsClear: 'vaciar', wsIdle: 'No conectado.',
+    wsLive: 'Abierto', wsOpen: 'abierto en {ms} ms', wsClosed: 'cerrado ({c})', wsHeadersDirect: 'En directo, el navegador no envía cabeceras personalizadas: solo el puente puede.', wsClear: 'vaciar', wsIdle: 'No conectado.',
     close: 'cerrar', importTitle: 'Importar',
     importHelp: 'Pegue un comando curl, una colección o un entorno de Postman (v2.0 / v2.1), un documento OpenAPI 3 o Swagger 2 (JSON o YAML), o una exportación de esta página. O elija / suelte un archivo.',
     importBtn: 'importar', imported: 'Importado: {w}', importedCurl: 'Petición cargada en el editor.',
@@ -207,7 +213,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
 
 <div id="api" data-lang={lang} data-t={JSON.stringify(S)} class="font-mono text-sm">
   <!-- connection: direct (fetch) or the local bridge -->
-  <section id="api-conn" class="border border-terminal-green/30 rounded px-3 py-2 mb-3">
+  <section id="api-conn" class="lk-status border border-terminal-green/30 rounded px-3 py-2 mb-3">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span id="api-mode" class="font-bold"></span>
       <span id="api-mode-note" class="text-terminal-dim text-xs"></span>
@@ -230,21 +236,24 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         <label class="flex flex-col gap-1 text-terminal-dim text-xs grow">{S.token}<input id="api-token" class={field} type="password" autocomplete="off" spellcheck="false" /></label>
         <button class={btn + ' py-1 text-sm'} type="submit">{S.connect}</button>
       </form>
+      <div class="lk-only api-why"><p>{S.whyShort} {S.browser}</p><details><summary>{S.whyMore}</summary><p>{S.why}</p><p>{S.security}</p></details><p><a href={secPage} class="text-terminal-cyan underline">{S.secMore}</a></p></div>
+      <div class="lk-skip">
       <p class="text-terminal-dim text-xs mt-3">{S.why}</p>
       <p class="text-terminal-dim text-xs mt-1">🔒 {S.security} <a href={secPage} class="text-terminal-cyan underline">{S.secMore}</a></p>
       <p class="text-terminal-dim text-xs mt-1">{S.browser}</p>
+      </div>
     </div>
   </section>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] gap-3">
+  <div class="api-work grid grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] gap-3">
     <!-- sidebar: collections and history -->
-    <aside class="border border-terminal-green/30 rounded p-2 min-w-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto lg:sticky lg:top-2 self-start">
-      <div class="flex gap-1 mb-2">
+    <aside class="api-side border border-terminal-green/30 rounded p-2 min-w-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto lg:sticky lg:top-2 self-start">
+      <div class="api-seg flex gap-1 mb-2">
         <button data-side="cols" class={tab} type="button">{S.collections}</button>
         <button data-side="hist" class={tab} type="button">{S.history}</button>
       </div>
       <div id="api-side-cols">
-        <div class="flex flex-wrap gap-1 mb-2">
+        <div class="api-colacts flex flex-wrap gap-1 mb-2">
           <button id="api-new-col" class={btn} type="button">{S.newCollection}</button>
           <button id="api-import" class={btn} type="button">{S.importLbl}</button>
           <button id="api-export" class={btn} type="button">{S.exportLbl}</button>
@@ -264,14 +273,14 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     </aside>
 
     <!-- editor and answer -->
-    <div class="min-w-0 space-y-3">
-      <section class="border border-terminal-green/30 rounded p-2 space-y-2">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
+    <div class="api-stage min-w-0 space-y-3">
+      <section class="api-req border border-terminal-green/30 rounded p-2 space-y-2">
+        <div class="api-top flex flex-wrap items-center gap-2 text-xs">
           <input id="api-name" class={`${field} text-xs min-w-[12rem] grow`} placeholder={S.namePh} autocomplete="off" spellcheck="false" />
           <span id="api-where" class="text-terminal-dim"></span>
           <button id="api-save" class={btn} type="button" title="Ctrl/⌘ + S">{S.saveTo}</button>
           <button id="api-new" class={btn} type="button">{S.newReq}</button>
-          <span class="ml-auto flex items-center gap-1 text-terminal-dim">{S.env}
+          <span class="api-env ml-auto flex items-center gap-1 text-terminal-dim"><label for="api-env">{S.env}</label>
             <select id="api-env" class={`${field} text-xs py-0.5`}></select>
             <button id="api-vars" class={btn} type="button">{S.manageEnv}</button>
           </span>
@@ -281,8 +290,8 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
             {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => <option value={m}>{m}</option>)}
             <option value="WS">WS</option>
           </select>
-          <input id="api-url" class={`${field} grow min-w-0`} placeholder="https://api.example.com/v1/items?limit=10  ·  {{base_url}}/items  ·  curl …" autocomplete="off" spellcheck="false" />
-          <button id="api-send" class={`${btn} text-sm px-4 py-1 font-bold border-terminal-green`} type="submit" title="Ctrl/⌘ + Enter">{S.send}</button>
+          <input id="api-url" aria-label="URL" class={`${field} grow min-w-0`} placeholder="https://api.example.com/v1/items?limit=10  ·  {{base_url}}/items  ·  curl …" autocomplete="off" spellcheck="false" />
+          <button id="api-send" class={`${btn} lk-primary text-sm px-4 py-1 font-bold border-terminal-green`} type="submit" title="Ctrl/⌘ + Enter" data-raw>{S.send}</button>
         </form>
         <p id="api-resolved" class="text-terminal-dim text-xs break-all" hidden></p>
         <nav id="api-tabs" class="flex flex-wrap gap-1 border-b border-terminal-green/20">
@@ -341,6 +350,8 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   } from '../lib/apiSend';
   import { DEMO_URL, demoSend, demoWs, isDemo } from '../lib/apiDemo';
   import { hexDump, jsonHtml, jsonPath, kindOf, prettyMarkup, statusClass } from '../lib/apiView';
+  import { LOOK, cap, dress, g, icon, label } from '../lib/toolLook';
+  import { codeBox } from '../lib/apiCode';
 
   const root = document.getElementById('api')!;
   const T: Record<string, string> = JSON.parse(root.dataset.t!);
@@ -350,6 +361,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   const BTN = 'border border-terminal-green/50 text-terminal-green hover:bg-terminal-green/10 rounded px-2 py-0.5 font-mono text-xs transition-colors disabled:opacity-40';
   const FIELD = 'bg-transparent border border-terminal-green/30 rounded px-2 py-1 text-terminal-green font-mono text-sm focus:outline-none focus:border-terminal-green';
 
+  dress(root);
   // ── state ──
   let W: Workspace = loadWorkspace();
   let cur: Req = W.draft ? W.draft : newReq({ name: '', url: '' });
@@ -383,13 +395,14 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
 
   function toast(msg: string, bad = false) {
     const d = document.createElement('div');
-    d.className = `fixed bottom-14 right-3 z-50 text-xs border rounded px-3 py-2 bg-terminal-bg ${bad ? 'border-terminal-red text-terminal-red' : 'border-terminal-green text-terminal-green'}`;
+    d.setAttribute('role', 'status');
+    d.className = `api-toast fixed bottom-14 right-3 z-50 text-xs border rounded px-3 py-2 bg-terminal-bg ${bad ? 'border-terminal-red text-terminal-red' : 'border-terminal-green text-terminal-green'}`;
     d.textContent = msg;
     document.body.append(d);
     setTimeout(() => d.remove(), bad ? 6000 : 2500);
   }
   async function copy(text: string, btn?: HTMLElement) {
-    try { await navigator.clipboard.writeText(text); if (btn) { const o = btn.textContent; btn.textContent = T.copied; setTimeout(() => (btn.textContent = o), 1200); } }
+    try { await navigator.clipboard.writeText(text); if (btn) { const o = btn.innerHTML; btn.textContent = LOOK ? cap(T.copied) : T.copied; setTimeout(() => (btn.innerHTML = o), 1200); } }
     catch { toast('clipboard refused', true); }
   }
   function download(name: string, data: string | Uint8Array, type = 'application/json') {
@@ -405,13 +418,23 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   function showConn() {
     const on = !!bridge && !!info;
     const mode = $('api-mode');
-    mode.textContent = on ? `● ${T.modeBridge} ${bridge!.base.replace('http://', '')} · v${info!.version}` : `○ ${T.modeDirect}`;
-    mode.className = `font-bold ${on ? 'text-terminal-green' : 'text-terminal-yellow'}`;
-    $('api-mode-note').textContent = on ? (info!.store ? `💾 ${info!.store}` : '') : T.modeDirectNote;
+    mode.textContent = LOOK ? (on ? `${cap(T.modeBridge)} ${bridge!.base.replace('http://', '')}, v${info!.version}` : cap(T.modeDirect)) : on ? `● ${T.modeBridge} ${bridge!.base.replace('http://', '')} · v${info!.version}` : `○ ${T.modeDirect}`;
+    mode.className = `font-bold ${on ? 'text-terminal-green on' : 'text-terminal-yellow'}`;
+    $('api-mode-note').textContent = on ? (info!.store ? `${LOOK ? '' : '💾 '}${info!.store}` : '') : cap(T.modeDirectNote);
+    showMode();
+    renderIdle();
     $('api-disconnect').hidden = !on;
     $('api-conn-toggle').hidden = on;
     $('api-store-save').hidden = $('api-store-load').hidden = !(on && info!.store);
     if (on) $('api-conn-detail').hidden = true;
+  }
+  /** the offline demo answers in the page, whatever the connection: said there (control-room look) */
+  function showMode() {
+    if (!LOOK || bridge) return;
+    const on = !!W.activeEnv && demoEnv()?.id === W.activeEnv;
+    const [mode, note] = on ? T.demoOn.split(/\s?: (?=http)/) : [T.modeDirect, T.modeDirectNote];
+    $('api-mode').textContent = cap(mode);
+    $('api-mode-note').textContent = on ? note ?? '' : cap(note);
   }
   function connError(msg: string) {
     const e = $('api-conn-error');
@@ -462,7 +485,9 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
 
   // ── sidebar: collections tree ──
   const methodTag = (m: string) => `<span class="m-${esc(m)} font-bold inline-block w-[3.2rem] shrink-0">${esc(m === 'DELETE' ? 'DEL' : m === 'OPTIONS' ? 'OPT' : m)}</span>`;
-  function act(a: string, title: string, label: string) { return `<button type="button" data-act="${a}" title="${esc(title)}" class="px-0.5 text-terminal-dim hover:text-terminal-green">${label}</button>`; }
+  function act(a: string, title: string, ch: string) { return `<button type="button" data-act="${a}" title="${esc(title)}" aria-label="${esc(title)}" class="px-0.5 text-terminal-dim hover:text-terminal-green">${g(ch)}</button>`; }
+  /** where nothing hovers, a row's actions open under it (control-room look) */
+  const moreBtn = () => (LOOK ? `<button type="button" data-act="more" class="api-more" aria-label="${esc(T.more)}">${icon('more')}</button>` : '');
   function renderTree() {
     const q = ($('api-tree-filter') as HTMLInputElement).value.trim().toLowerCase();
     const match = (it: Item): boolean => !q || it.name.toLowerCase().includes(q) || (it.kind === 'req' ? it.url.toLowerCase().includes(q) : it.items.some(match));
@@ -472,23 +497,23 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       const pad = `style="padding-left:${depth * 0.8 + 0.2}rem"`;
       if (it.kind === 'folder') {
         const open = it.open || !!q;
-        rows.push(`<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer" data-col="${c.id}" data-id="${it.id}" data-k="folder" ${pad}>
-          <span class="text-terminal-dim">${open ? '▾' : '▸'}</span><span class="text-terminal-yellow">📁</span><span class="truncate grow">${esc(it.name)}</span>
-          <span class="acts flex">${act('add-req', T.addReq, '＋')}${act('add-folder', T.addFolder, '📁')}${act('settings', T.settings, '⚙')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
+        rows.push(`<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer" data-col="${c.id}" data-id="${it.id}" data-k="folder" tabindex="0" ${pad}>
+          <span class="text-terminal-dim">${open ? '▾' : '▸'}</span><span class="text-terminal-yellow">${g('📁')}</span><span class="truncate grow">${esc(it.name)}</span>
+          ${moreBtn()}<span class="acts flex">${act('add-req', T.addReq, '＋')}${act('add-folder', T.addFolder, '📁')}${act('settings', T.settings, '⚙')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
         if (open) for (const x of it.items) item(c, x, depth + 1);
       } else {
         const on = home?.id === it.id;
-        rows.push(`<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer ${on ? 'cur' : ''}" data-col="${c.id}" data-id="${it.id}" data-k="req" ${pad} title="${esc(it.url)}">
+        rows.push(`<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer ${on ? 'cur' : ''}" data-col="${c.id}" data-id="${it.id}" data-k="req" tabindex="0" ${pad} title="${esc(it.url)}">
           ${methodTag(it.method)}<span class="truncate grow">${esc(it.name || it.url || '—')}</span>
-          <span class="acts flex">${act('dup', T.dup, '⧉')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
+          ${moreBtn()}<span class="acts flex">${act('dup', T.dup, '⧉')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
       }
     };
     for (const c of W.collections) {
       if (q && !c.items.some(match) && !c.name.toLowerCase().includes(q)) continue;
       const open = c.open || !!q;
-      rows.push(`<div class="tree-row flex items-center gap-1 py-1 rounded cursor-pointer font-bold" data-col="${c.id}" data-k="col">
+      rows.push(`<div class="tree-row flex items-center gap-1 py-1 rounded cursor-pointer font-bold" data-col="${c.id}" data-k="col" tabindex="0">
         <span class="text-terminal-dim">${open ? '▾' : '▸'}</span><span class="truncate grow text-terminal-green">${esc(c.name)}</span><span class="text-terminal-dim font-normal">${countReqs(c.items)}</span>
-        <span class="acts flex font-normal">${act('add-req', T.addReq, '＋')}${act('add-folder', T.addFolder, '📁')}${act('settings', T.settings, '⚙')}${act('export', T.exportPm, '⇧')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
+        ${moreBtn()}<span class="acts flex font-normal">${act('add-req', T.addReq, '＋')}${act('add-folder', T.addFolder, '📁')}${act('settings', T.settings, '⚙')}${act('export', T.exportPm, '⇧')}${act('rename', T.rename, '✎')}${act('del', T.del, '✕')}</span></div>`);
       if (open) for (const it of c.items) item(c, it, 1);
     }
     $('api-tree').innerHTML = rows.join('') || `<p class="text-terminal-dim">—</p>`;
@@ -503,9 +528,10 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const found = k === 'col' ? null : findItem(W, col.id, row.dataset.id!);
     const target: Collection | Item = k === 'col' ? col : found!.item;
     const a = t.closest<HTMLElement>('[data-act]')?.dataset.act;
+    if (a === 'more') { row.classList.toggle('acting'); return; }
     const children = k === 'col' ? col.items : (target as Folder).items;
     if (!a) {
-      if (k === 'req') openReq(col.id, target.id);
+      if (k === 'req') { openReq(col.id, target.id); toEditor(); }
       else { (target as Folder | Collection).open = !(target as Folder | Collection).open; persist(); renderTree(); }
       return;
     }
@@ -537,6 +563,18 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     }
     persist(); renderTree();
   });
+  for (const id of ['api-tree', 'api-hist']) $(id).addEventListener('keydown', (e) => {
+    const r = e.target as HTMLElement;
+    if (!r.matches('.tree-row') || (e.key !== 'Enter' && e.key !== ' ') || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const sel = r.dataset.at ? `[data-at="${r.dataset.at}"]` : r.dataset.id ? `[data-id="${r.dataset.id}"]` : `[data-col="${r.dataset.col}"][data-k="col"]`;
+    r.click();
+    $(id).querySelector<HTMLElement>(sel)?.focus();
+  });
+  /** on a phone the collections come after the editor: back up to it, or down to the answer (control-room look) */
+  const narrow = () => LOOK && innerWidth < 1024;
+  const smooth = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  function toEditor() { if (narrow()) root.querySelector('.api-req')!.scrollIntoView({ behavior: smooth() }); }
   /** the request in the editor no longer belongs to a collection: it becomes an unsaved copy */
   function detach() { cur = clone(cur); cur.id = uid(); home = null; renderEditor(); }
   function openReq(col: string, id: string) {
@@ -555,8 +593,8 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   function renderHist() {
     const q = $<HTMLInputElement>('api-hist-filter').value.trim().toLowerCase();
     const list = W.history.filter((h) => !q || h.req.url.toLowerCase().includes(q) || h.req.method.toLowerCase() === q);
-    $('api-hist').innerHTML = list.length ? list.map((h) => `<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer" data-at="${h.at}" title="${esc(h.req.url)}">
-      ${methodTag(h.req.method)}<span class="${h.error ? 'text-terminal-red' : statusClass(h.status)} w-8 shrink-0">${h.error ? '✗' : h.status || '—'}</span>
+    $('api-hist').innerHTML = list.length ? list.map((h) => `<div class="tree-row flex items-center gap-1 py-0.5 rounded cursor-pointer" tabindex="0" data-at="${h.at}" title="${esc(h.req.url)}">
+      ${methodTag(h.req.method)}<span class="${h.error ? 'text-terminal-red' : statusClass(h.status)} w-8 shrink-0">${h.error ? g('✗') : h.status || '—'}</span>
       <span class="truncate grow">${esc(h.req.url.replace(/^https?:\/\//, ''))}</span><span class="text-terminal-dim shrink-0">${esc(ago(h.at))}</span></div>`).join('')
       : `<p class="text-terminal-dim">${esc(T.noHistory)}</p>`;
   }
@@ -566,12 +604,12 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const h = row && W.history.find((x) => String(x.at) === row.dataset.at);
     if (!h) return;
     cur = clone(h.req); cur.id = uid(); home = null;
-    persist(); renderAll();
+    persist(); renderAll(); toEditor();
   });
   $('api-hist-clear').addEventListener('click', () => { W.history = []; persist(); renderHist(); });
   document.querySelectorAll<HTMLElement>('[data-side]').forEach((b) => b.addEventListener('click', () => { side = b.dataset.side!; renderSide(); }));
   function renderSide() {
-    document.querySelectorAll<HTMLElement>('[data-side]').forEach((b) => b.classList.toggle('on', b.dataset.side === side));
+    document.querySelectorAll<HTMLElement>('[data-side]').forEach((b) => { b.classList.toggle('on', b.dataset.side === side); b.setAttribute('aria-pressed', String(b.dataset.side === side)); });
     $('api-side-cols').hidden = side !== 'cols';
     $('api-side-hist').hidden = side !== 'hist';
     if (side === 'hist') renderHist(); else renderTree();
@@ -594,9 +632,12 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   function renderDemo() {
     const on = !!W.activeEnv && demoEnv()?.id === W.activeEnv;
     const b = $('api-demo');
-    b.textContent = on ? T.demoOff : T.demoBtn;
+    b.innerHTML = label(on ? T.demoOff : T.demoBtn);
     b.title = on ? T.demoOn : T.demoT;
     b.classList.toggle('text-terminal-cyan', on);
+    b.classList.toggle('on', on);
+    showMode();
+    renderIdle();
   }
   $('api-demo').addEventListener('click', () => {
     let e = demoEnv();
@@ -617,10 +658,10 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const c = ctx();
     const w = $('api-where');
     if (home && c.col) {
-      w.innerHTML = `${esc(T.savedIn)} <span class="text-terminal-green">${esc([c.col.name, ...c.path.map((f) => f.name)].join(' › '))}</span>`;
+      w.innerHTML = `${esc(cap(T.savedIn))} <span class="text-terminal-green">${esc([c.col.name, ...c.path.map((f) => f.name)].join(' › '))}</span>`;
       w.title = T.autosave;
       $('api-save').hidden = true;
-    } else { w.textContent = `● ${T.unsaved}`; w.title = ''; $('api-save').hidden = false; }
+    } else { w.textContent = LOOK ? cap(T.unsaved) : `● ${T.unsaved}`; w.title = ''; $('api-save').hidden = false; }
   }
   function renderEditor() {
     $<HTMLInputElement>('api-name').value = cur.name;
@@ -642,7 +683,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const missing = new Set<string>(), secrets = new Set<string>();
     const u = resolve(cur.url, scope(), missing, secrets);
     p.hidden = false;
-    p.innerHTML = `${esc(T.resolvedLabel)} <span class="text-terminal-cyan">${esc(mask(u, secrets))}</span>` + (missing.size ? ` <span class="text-terminal-red">· ${esc(fmt(T.missing, { v: [...missing].map((m) => `{{${m}}}`).join(', ') }))}</span>` : '');
+    p.innerHTML = `${esc(cap(T.resolvedLabel))} <span class="text-terminal-cyan">${esc(mask(u, secrets))}</span>` + (missing.size ? ` <span class="text-terminal-red">· ${esc(fmt(T.missing, { v: [...missing].map((m) => `{{${m}}}`).join(', ') }))}</span>` : '');
   }
   const changed = () => { persist(); renderTabCounts(); if (home) renderTree(); };
 
@@ -687,17 +728,19 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
 
   // tabs
   document.querySelectorAll<HTMLElement>('#api-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { tabName = b.dataset.tab!; renderPanel(); }));
+  const DOT = LOOK ? ' •' : ' ●';
   function renderTabCounts() {
     const n: Record<string, string> = {
       params: cur.params.filter((p) => p.on).length ? ` (${cur.params.filter((p) => p.on).length})` : '',
       headers: cur.headers.filter((p) => p.on).length ? ` (${cur.headers.filter((p) => p.on).length})` : '',
-      body: cur.body.mode !== 'none' ? ' ●' : '',
-      auth: cur.auth.type !== 'none' && cur.auth.type !== 'inherit' ? ' ●' : '',
-      doc: cur.doc ? ' ●' : '',
+      body: cur.body.mode !== 'none' ? DOT : '',
+      auth: cur.auth.type !== 'none' && cur.auth.type !== 'inherit' ? DOT : '',
+      doc: cur.doc ? DOT : '',
     };
     document.querySelectorAll<HTMLElement>('#api-tabs [data-tab]').forEach((b) => {
       const t = b.dataset.tab!;
       b.classList.toggle('on', t === tabName);
+      b.setAttribute('aria-pressed', String(t === tabName));
       b.hidden = cur.method === 'WS' && (t === 'body' || t === 'auth');
       const s = b.querySelector('[data-n]'); if (s) s.textContent = n[t] ?? '';
     });
@@ -710,16 +753,16 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       const row = (x: KV | null, i: number) => {
         const p = x as Part | null;
         const val = p?.file
-          ? `<button type="button" data-f="pick" class="${BTN} grow text-left truncate">${p.fid && files.has(p.fid) ? '📎 ' + esc(files.get(p.fid)!.name) : p.fname ? `📎 ${esc(p.fname)} <span class="text-terminal-yellow">(${esc(T.fileMissing)})</span>` : esc(T.chooseFile)}</button><input type="file" data-f="file" hidden />`
+          ? `<button type="button" data-f="pick" class="${BTN} grow text-left truncate">${p.fid && files.has(p.fid) ? g('📎') + ' ' + esc(files.get(p.fid)!.name) : p.fname ? `${g('📎')} ${esc(p.fname)} <span class="text-terminal-yellow">(${esc(T.fileMissing)})</span>` : label(T.chooseFile)}</button><input type="file" data-f="file" hidden />`
           : `<input data-f="v" class="${FIELD} text-xs grow min-w-0" type="${x?.secret ? 'password' : 'text'}" value="${esc(x?.v ?? '')}" placeholder="${esc(T.value)}" autocomplete="off" spellcheck="false" />`;
-        return `<div class="flex gap-1 items-center mb-1" data-i="${i}">
+        return `<div class="api-kv flex gap-1 items-center mb-1" data-i="${i}">
           <input type="checkbox" data-f="on" ${x ? (x.on ? 'checked' : '') : 'disabled'} class="accent-[var(--t-green)]" />
           <input data-f="k" class="${FIELD} text-xs w-[32%] min-w-0" value="${esc(x?.k ?? '')}" placeholder="${esc(o.keyPh ?? T.key)}" autocomplete="off" spellcheck="false" />
           ${val}
-          ${x && o.parts ? `<button type="button" data-f="kind" class="${BTN}" title="${esc(T.file)}">${p!.file ? '📎' : 'Aa'}</button>` : ''}
-          ${x && x.secret && !p?.file ? `<button type="button" data-f="eye" class="${BTN}" title="${esc(T.show)}">👁</button>` : ''}
-          ${x && o.secretToggle ? `<button type="button" data-f="secret" class="${BTN} ${x.secret ? 'border-terminal-yellow text-terminal-yellow' : 'opacity-50'}" title="${esc(T.secret)}">🔒</button>` : ''}
-          ${x ? `<button type="button" data-f="del" class="${BTN}" title="${esc(T.del)}">✕</button>` : '<span class="w-6"></span>'}
+          ${x && o.parts ? `<button type="button" data-f="kind" class="${BTN}" title="${esc(T.file)}">${g(p!.file ? '📎' : 'Aa')}</button>` : ''}
+          ${x && x.secret && !p?.file ? `<button type="button" data-f="eye" class="${BTN}" title="${esc(T.show)}" aria-label="${esc(T.show)}">${g('👁')}</button>` : ''}
+          ${x && o.secretToggle ? `<button type="button" data-f="secret" class="${BTN} ${x.secret ? 'border-terminal-yellow text-terminal-yellow' : 'opacity-50'}" title="${esc(T.secret)}" aria-label="${esc(T.secret)}" aria-pressed="${!!x.secret}">${g('🔒')}</button>` : ''}
+          ${x ? `<button type="button" data-f="del" class="${BTN}" title="${esc(T.del)}" aria-label="${esc(T.del)}">${g('✕')}</button>` : '<span class="w-6"></span>'}
         </div>`;
       };
       host.innerHTML = list.map((x, i) => row(x, i)).join('') + row(null, list.length);
@@ -764,9 +807,9 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   }
 
   // secret inputs with a 👁 button
-  const secretInput = (id: string, v: string, ph = '') => `<span class="flex gap-1 grow"><input id="${id}" type="password" class="${FIELD} text-xs grow min-w-0" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false" /><button type="button" data-eye="${id}" class="${BTN}" title="${esc(T.show)}">👁</button></span>`;
+  const secretInput = (id: string, v: string, ph = '') => `<span class="flex gap-1 grow"><input id="${id}" type="password" class="${FIELD} text-xs grow min-w-0" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false" /><button type="button" data-eye="${id}" class="${BTN}" title="${esc(T.show)}" aria-label="${esc(T.show)}">${g('👁')}</button></span>`;
   const plainInput = (id: string, v: string, ph = '') => `<input id="${id}" class="${FIELD} text-xs grow min-w-0" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false" />`;
-  const labelled = (label: string, input: string) => `<label class="flex items-center gap-2 mb-1"><span class="text-terminal-dim text-xs w-40 shrink-0">${esc(label)}</span>${input}</label>`;
+  const labelled = (name: string, input: string) => `<label class="api-lab flex items-center gap-2 mb-1"><span class="text-terminal-dim text-xs w-40 shrink-0">${esc(cap(name))}</span>${input}</label>`;
 
   /** an auth editor (requests, folders, collections) */
   function authEditor(host: HTMLElement, a: Auth, opts: { inherit: boolean; inheritInfo?: string; onChange: () => void }) {
@@ -786,7 +829,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       }
     };
     const draw = () => {
-      host.innerHTML = `<div class="flex flex-wrap gap-1 mb-2">${types.map((t) => `<button type="button" data-auth="${t}" class="${BTN} ${a.type === t ? 'bg-terminal-green/20' : ''}">${esc(T[t])}</button>`).join('')}</div>${fields()}`;
+      host.innerHTML = `<div class="api-choice flex flex-wrap gap-1 mb-2">${types.map((t) => `<button type="button" data-auth="${t}" aria-pressed="${a.type === t}" class="${BTN} ${a.type === t ? 'bg-terminal-green/20' : ''}">${esc(cap(T[t]))}</button>`).join('')}</div>${fields()}`;
     };
     host.onclick = (e) => {
       const t = e.target as HTMLElement;
@@ -827,9 +870,9 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       authEditor(host, cur.auth, { inherit: true, inheritInfo, onChange: changed });
     } else if (tabName === 'settings') {
       const s = cur.settings ?? (cur.settings = {});
-      host.innerHTML = `<label class="flex items-center gap-2 mb-2 text-xs"><span class="text-terminal-dim w-40">${esc(T.timeout)}</span><input id="api-s-timeout" type="number" min="1" max="600" class="${FIELD} text-xs w-24" value="${s.timeout ?? 30}" /></label>
-        <label class="flex items-center gap-2 mb-2 text-xs"><input id="api-s-follow" type="checkbox" ${s.follow ?? true ? 'checked' : ''} /> ${esc(T.follow)}</label>
-        <label class="flex items-center gap-2 mb-2 text-xs"><input id="api-s-verify" type="checkbox" ${s.verify ?? true ? 'checked' : ''} /> ${esc(T.verify)}</label>
+      host.innerHTML = `<label class="flex items-center gap-2 mb-2 text-xs"><span class="text-terminal-dim w-40">${esc(cap(T.timeout))}</span><input id="api-s-timeout" type="number" min="1" max="600" class="${FIELD} text-xs w-24" value="${s.timeout ?? 30}" /></label>
+        <label class="flex items-center gap-2 mb-2 text-xs"><input id="api-s-follow" type="checkbox" ${s.follow ?? true ? 'checked' : ''} /> ${esc(cap(T.follow))}</label>
+        <label class="flex items-center gap-2 mb-2 text-xs"><input id="api-s-verify" type="checkbox" ${s.verify ?? true ? 'checked' : ''} /> ${esc(cap(T.verify))}</label>
         <p class="text-terminal-dim text-xs">${esc(T.settingsNote)}</p>`;
       host.onchange = host.oninput = () => {
         s.timeout = Math.max(1, Math.min(600, +$<HTMLInputElement>('api-s-timeout').value || 30));
@@ -854,13 +897,13 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   function renderBody(host: HTMLElement) {
     const b = cur.body;
     const modes: [typeof b.mode, string][] = [['none', T.bNone], ['json', T.bJson], ['text', T.bText], ['xml', T.bXml], ['form', T.bForm], ['multipart', T.bMultipart], ['graphql', T.bGraphql]];
-    host.innerHTML = `<div class="flex flex-wrap gap-1 mb-2 items-center">${modes.map(([m, l]) => `<button type="button" data-mode="${m}" class="${BTN} ${b.mode === m ? 'bg-terminal-green/20' : ''}">${esc(l)}</button>`).join('')}
-      ${b.mode === 'json' ? `<button type="button" id="api-beautify" class="${BTN} ml-auto">${esc(T.beautify)}</button><span id="api-json-ok" class="text-xs"></span>` : ''}</div><div id="api-body-ed"></div>`;
+    host.innerHTML = `<div class="api-choice flex flex-wrap gap-1 mb-2 items-center">${modes.map(([m, l]) => `<button type="button" data-mode="${m}" aria-pressed="${b.mode === m}" class="${BTN} ${b.mode === m ? 'bg-terminal-green/20' : ''}">${esc(cap(l))}</button>`).join('')}
+      ${b.mode === 'json' ? `<button type="button" id="api-beautify" class="${BTN} ml-auto">${label(T.beautify)}</button><span id="api-json-ok" class="text-xs"></span>` : ''}</div><div id="api-body-ed"></div>`;
     const ed = $('api-body-ed');
     const check = () => {
       const s = $('api-json-ok'); if (!s) return;
       if (!b.raw.trim()) { s.textContent = ''; return; }
-      try { JSON.parse(b.raw.replace(/\{\{[^{}]*\}\}/g, '0')); s.textContent = '✓ ' + T.validJson; s.className = 'text-xs text-terminal-dim'; }
+      try { JSON.parse(b.raw.replace(/\{\{[^{}]*\}\}/g, '0')); s.innerHTML = `${g('✓')} ${esc(T.validJson)}`; s.className = 'text-xs text-terminal-dim'; }
       catch (e) { s.textContent = fmt(T.invalidJson, { e: (e as Error).message }); s.className = 'text-xs text-terminal-red'; }
     };
     if (b.mode === 'json' || b.mode === 'text' || b.mode === 'xml' || b.mode === 'graphql') {
@@ -868,9 +911,10 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         + (b.mode === 'graphql' ? `<p class="text-terminal-dim text-xs mt-1">${esc(T.gqlVars)}</p><textarea id="api-gqlvars" rows="4" class="${FIELD} w-full text-xs" spellcheck="false">${esc(b.gqlVars ?? '')}</textarea>` : '');
       const ta = $<HTMLTextAreaElement>('api-raw');
       tabKey(ta);
+      if (LOOK) codeBox(ta);
       ta.addEventListener('input', () => { b.raw = ta.value; check(); changed(); });
       const gv = document.getElementById('api-gqlvars') as HTMLTextAreaElement | null;
-      if (gv) { tabKey(gv); gv.addEventListener('input', () => { b.gqlVars = gv.value; changed(); }); }
+      if (gv) { tabKey(gv); if (LOOK) codeBox(gv); gv.addEventListener('input', () => { b.gqlVars = gv.value; changed(); }); }
       check();
     } else if (b.mode === 'form') kvTable(ed, b.form, { onChange: changed });
     else if (b.mode === 'multipart') kvTable(ed, b.parts, { onChange: changed, parts: true });
@@ -882,7 +926,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         if (m === 'form' && !b.form.length && /^[^=&\s]+=/.test(b.raw)) b.form = b.raw.split('&').map((p) => { const i = p.indexOf('='); return { k: decodeURIComponent(p.slice(0, i)), v: decodeURIComponent(p.slice(i + 1)), on: true }; });
         b.mode = m; changed(); renderBody(host); return;
       }
-      if (t.id === 'api-beautify') {
+      if (t.closest('#api-beautify')) {
         try { b.raw = JSON.stringify(JSON.parse(b.raw), null, 2); changed(); renderBody(host); }
         catch { /* the error is already shown */ }
       }
@@ -896,13 +940,13 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
       opts.push(`<option value="${c.id}|">${esc(c.name)}</option>`);
       walk(c.items, (it, _p, path) => { if (it.kind === 'folder') opts.push(`<option value="${c.id}|${it.id}">${esc([c.name, ...path.map((f) => f.name), it.name].join(' › '))}</option>`); });
     }
-    return opts.join('') + `<option value="__new">＋ ${esc(T.newCol)}</option>`;
+    return opts.join('') + `<option value="__new">${LOOK ? '+' : '＋'} ${esc(T.newCol)}</option>`;
   }
   function saveAs() {
     if (home) return;
     openDlg(T.saveAsTitle, `${labelled(T.name, plainInput('api-sa-name', cur.name || `${cur.method} ${cur.url.replace(/^https?:\/\//, '').split('?')[0]}`.slice(0, 60)))}
       ${labelled(T.saveAsTitle, `<select id="api-sa-where" class="${FIELD} text-xs grow">${folderOptions()}</select>`)}
-      <div class="mt-3"><button id="api-sa-go" type="button" class="${BTN} text-sm">${esc(T.saveBtn)}</button></div>`);
+      <div class="mt-3"><button id="api-sa-go" type="button" class="${BTN} lk-primary text-sm">${esc(cap(T.saveBtn))}</button></div>`);
     $('api-sa-go').addEventListener('click', () => {
       const v = $<HTMLSelectElement>('api-sa-where').value;
       let colId: string, folderId = '';
@@ -925,13 +969,14 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
   $('api-dlg-close').addEventListener('click', closeDlg);
   dlg.addEventListener('close', () => { renderEnv(); renderTree(); renderResolved(); renderPanel(); });
 
+  const varsHelp = () => esc(T.varsHelp).replace('🔒', g('🔒'));
   function openSettings(col: Collection, folder: Folder | null) {
     const t = folder ?? col;
     openDlg(folder ? `${T.folderTitle} · ${folder.name}` : `${T.colTitle} · ${col.name}`,
       `${labelled(T.name, plainInput('api-st-name', t.name))}
-      ${folder ? '' : `<h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(T.vars)}</h3><p class="text-terminal-dim text-xs mb-2">${esc(T.varsHelp)}</p><div id="api-st-vars"></div>`}
-      <h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(T.auth)}</h3><div id="api-st-auth"></div>
-      <h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(T.notes)}</h3><textarea id="api-st-doc" rows="3" class="${FIELD} w-full text-xs">${esc(t.doc ?? '')}</textarea>`);
+      ${folder ? '' : `<h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(cap(T.vars))}</h3><p class="text-terminal-dim text-xs mb-2">${varsHelp()}</p><div id="api-st-vars"></div>`}
+      <h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(cap(T.auth))}</h3><div id="api-st-auth"></div>
+      <h3 class="text-terminal-green font-bold mt-3 mb-1">${esc(cap(T.notes))}</h3><textarea id="api-st-doc" rows="3" class="${FIELD} w-full text-xs">${esc(t.doc ?? '')}</textarea>`);
     $('api-st-name').addEventListener('input', (e) => { t.name = (e.target as HTMLInputElement).value; persist(); });
     $('api-st-doc').addEventListener('input', (e) => { t.doc = (e.target as HTMLTextAreaElement).value || undefined; persist(); });
     if (!folder) kvTable($('api-st-vars'), col.vars, { secretToggle: true, onChange: () => persist() });
@@ -943,18 +988,18 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     let which = sel ?? (W.activeEnv || '__globals');
     const draw = () => {
       const env = W.envs.find((e) => e.id === which);
-      openDlg(T.envTitle, `<p class="text-terminal-dim text-xs mb-3">${esc(T.varsHelp)}</p>
+      openDlg(T.envTitle, `<p class="text-terminal-dim text-xs mb-3">${varsHelp()}</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <div class="sm:w-48 shrink-0 space-y-1">
-            <button type="button" data-env="__globals" class="${BTN} w-full text-left ${which === '__globals' ? 'bg-terminal-green/20' : ''}">🌐 ${esc(T.globals)}</button>
-            ${W.envs.map((e) => `<button type="button" data-env="${e.id}" class="${BTN} w-full text-left truncate ${which === e.id ? 'bg-terminal-green/20' : ''}">${e.id === W.activeEnv ? '● ' : ''}${esc(e.name)}</button>`).join('')}
-            <button type="button" id="api-env-add" class="${BTN} w-full">${esc(T.addEnv)}</button>
+            <button type="button" data-env="__globals" class="${BTN} w-full text-left ${which === '__globals' ? 'bg-terminal-green/20' : ''}">${g('🌐')} ${esc(cap(T.globals))}</button>
+            ${W.envs.map((e) => `<button type="button" data-env="${e.id}" class="${BTN} w-full text-left truncate ${which === e.id ? 'bg-terminal-green/20' : ''}">${e.id === W.activeEnv ? (LOOK ? '<i class="api-on"></i>' : '● ') : ''}${esc(e.name)}</button>`).join('')}
+            <button type="button" id="api-env-add" class="${BTN} w-full">${label(T.addEnv)}</button>
           </div>
           <div class="grow min-w-0">
             ${env ? `<div class="flex flex-wrap gap-1 mb-2">${plainInput('api-env-name', env.name)}
-              <button type="button" id="api-env-dup" class="${BTN}">${esc(T.dupEnv)}</button>
-              <button type="button" id="api-env-exp" class="${BTN}">⇧ ${esc(T.exportEnv)}</button>
-              <button type="button" id="api-env-del" class="${BTN}">✕ ${esc(T.delEnv)}</button></div>` : ''}
+              <button type="button" id="api-env-dup" class="${BTN}">${LOOK ? icon('copy') : ''}${esc(cap(T.dupEnv))}</button>
+              <button type="button" id="api-env-exp" class="${BTN}">${label(`⇧ ${T.exportEnv}`)}</button>
+              <button type="button" id="api-env-del" class="${BTN}">${label(`✕ ${T.delEnv}`)}</button></div>` : ''}
             <div id="api-env-vars"></div>
           </div>
         </div>`);
@@ -964,10 +1009,10 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         const t = e.target as HTMLElement;
         const id = t.closest<HTMLElement>('[data-env]')?.dataset.env;
         if (id) { which = id; draw(); return; }
-        if (t.id === 'api-env-add') { const n = prompt(T.promptName, 'dev'); if (!n) return; const e2: Env = { id: uid(), name: n, vars: [] }; W.envs.push(e2); if (!W.activeEnv) W.activeEnv = e2.id; which = e2.id; persist(); draw(); }
-        if (t.id === 'api-env-dup' && env) { const e2 = clone(env); e2.id = uid(); e2.name += ' (2)'; W.envs.push(e2); which = e2.id; persist(); draw(); }
-        if (t.id === 'api-env-del' && env && confirm(fmt(T.confirmDelete, { n: env.name }))) { W.envs = W.envs.filter((x) => x.id !== env.id); if (W.activeEnv === env.id) W.activeEnv = ''; which = '__globals'; persist(); draw(); }
-        if (t.id === 'api-env-exp' && env) download(`${slug(env.name)}.postman_environment.json`, JSON.stringify(envToPostman(env, false), null, 2));
+        if (t.closest('#api-env-add')) { const n = prompt(T.promptName, 'dev'); if (!n) return; const e2: Env = { id: uid(), name: n, vars: [] }; W.envs.push(e2); if (!W.activeEnv) W.activeEnv = e2.id; which = e2.id; persist(); draw(); }
+        if (t.closest('#api-env-dup') && env) { const e2 = clone(env); e2.id = uid(); e2.name += ' (2)'; W.envs.push(e2); which = e2.id; persist(); draw(); }
+        if (t.closest('#api-env-del') && env && confirm(fmt(T.confirmDelete, { n: env.name }))) { W.envs = W.envs.filter((x) => x.id !== env.id); if (W.activeEnv === env.id) W.activeEnv = ''; which = '__globals'; persist(); draw(); }
+        if (t.closest('#api-env-exp') && env) download(`${slug(env.name)}.postman_environment.json`, JSON.stringify(envToPostman(env, false), null, 2));
       };
       document.getElementById('api-env-name')?.addEventListener('input', (e) => { env!.name = (e.target as HTMLInputElement).value; persist(); });
     };
@@ -979,7 +1024,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     openDlg(T.importTitle, `<p class="text-terminal-dim text-xs mb-2">${esc(T.importHelp)}</p>
       <textarea id="api-imp-text" rows="12" class="${FIELD} w-full text-xs" spellcheck="false" placeholder="curl https://… · { &quot;info&quot;: …, &quot;item&quot;: [ … ] } · openapi: 3.0.0 …"></textarea>
       <div class="flex flex-wrap items-center gap-2 mt-2"><input id="api-imp-file" type="file" accept=".json,.yaml,.yml,.txt,.sh" class="text-xs" />
-      <button id="api-imp-go" type="button" class="${BTN} text-sm ml-auto">${esc(T.importBtn)}</button></div>
+      <button id="api-imp-go" type="button" class="${BTN} lk-primary text-sm ml-auto">${esc(cap(T.importBtn))}</button></div>
       <div id="api-imp-out" class="text-xs mt-2"></div>`);
     const ta = $<HTMLTextAreaElement>('api-imp-text');
     $('api-imp-file').addEventListener('change', async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) { ta.value = await f.text(); doImport(); } });
@@ -1005,19 +1050,19 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         what = `${(ws.collections ?? []).length} ${T.collections}, ${(ws.envs ?? []).length} env.`;
       }
       persist(true); renderEnv(); renderSide();
-      out.innerHTML = `<p class="text-terminal-green">✓ ${esc(fmt(T.imported, { w: what }))}</p>` + r.warnings.map((w) => `<p class="text-terminal-yellow">⚠ ${esc(w)}</p>`).join('');
+      out.innerHTML = `<p class="text-terminal-green">${g('✓')} ${esc(fmt(T.imported, { w: what }))}</p>` + r.warnings.map((w) => `<p class="text-terminal-yellow">${g('⚠')} ${esc(w)}</p>`).join('');
       if (r.kind === 'curl') closeDlg();
-    } catch (e) { out.innerHTML = `<p class="text-terminal-red">✗ ${esc((e as Error).message)}</p>`; }
+    } catch (e) { out.innerHTML = `<p class="text-terminal-red">${g('✗')} ${esc((e as Error).message)}</p>`; }
   }
   $('api-import').addEventListener('click', openImport);
 
   $('api-export').addEventListener('click', () => {
-    openDlg(T.exportTitle, `<label class="flex items-center gap-2 mb-3 text-xs"><input id="api-exp-sec" type="checkbox" /> ${esc(T.withSecrets)}</label>
-      <ul class="space-y-1">
-        <li><button type="button" data-exp="ws" class="${BTN}">⇧</button> ${esc(T.exportWs)}</li>
-        ${W.collections.map((c) => `<li><button type="button" data-exp="col" data-id="${c.id}" class="${BTN}">⇧</button> ${esc(c.name)} <span class="text-terminal-dim">· ${esc(T.exportCol)}</span></li>`).join('')}
-        ${W.envs.map((e) => `<li><button type="button" data-exp="env" data-id="${e.id}" class="${BTN}">⇧</button> ${esc(e.name)} <span class="text-terminal-dim">· ${esc(T.exportEnv)}</span></li>`).join('')}
-        <li><button type="button" data-exp="curl" class="${BTN}">⧉</button> ${esc(T.curlCur)}</li>
+    openDlg(T.exportTitle, `<label class="flex items-center gap-2 mb-3 text-xs"><input id="api-exp-sec" type="checkbox" /> ${esc(cap(T.withSecrets))}</label>
+      <ul class="api-exp space-y-1">
+        <li><button type="button" data-exp="ws" class="${BTN}" aria-label="${esc(T.exportTitle)}">${g('⇧')}</button> ${esc(cap(T.exportWs))}</li>
+        ${W.collections.map((c) => `<li><button type="button" data-exp="col" data-id="${c.id}" class="${BTN}" aria-label="${esc(T.exportTitle)}">${g('⇧')}</button> ${esc(c.name)} <span class="text-terminal-dim">· ${esc(T.exportCol)}</span></li>`).join('')}
+        ${W.envs.map((e) => `<li><button type="button" data-exp="env" data-id="${e.id}" class="${BTN}" aria-label="${esc(T.exportTitle)}">${g('⇧')}</button> ${esc(e.name)} <span class="text-terminal-dim">· ${esc(T.exportEnv)}</span></li>`).join('')}
+        <li><button type="button" data-exp="curl" class="${BTN}" aria-label="${esc(T.copy)}">${g('⧉')}</button> ${esc(cap(T.curlCur))}</li>
       </ul>`);
     $('api-dlg-body').onclick = async (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-exp]');
@@ -1056,7 +1101,7 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const ctl = inflight;
     const timer = setTimeout(() => ctl.abort(), (p.settings.timeout + (bridge ? 5 : 0)) * 1000);
     $('api-send').textContent = T.cancel;
-    $('api-resp').innerHTML = `<p class="text-terminal-dim text-xs animate-pulse">${esc(T.sending)} ${esc(isDemo(p.url) ? T.viaDemo : bridge ? T.viaBridge : T.viaDirect)}</p>`;
+    $('api-resp').innerHTML = `<p class="text-terminal-dim text-xs animate-pulse">${esc(cap(T.sending))} ${esc(isDemo(p.url) ? T.viaDemo : bridge ? T.viaBridge : T.viaDirect)}</p>`;
     const t0 = Date.now();
     try {
       answer = isDemo(p.url) ? await demoSend(p, ctl.signal) : bridge ? await viaBridge(bridge, p, ctl.signal) : await direct(p, ctl.signal);
@@ -1073,20 +1118,34 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     $('api-send').textContent = T.send;
     $('api-resp').dataset.seq = String(++seq);
     renderResp();
+    if (narrow()) $('api-resp').scrollIntoView({ behavior: smooth(), block: 'start' });
   }
 
   // ── the answer ──
   const header = (a: Answer, n: string) => a.headers.find(([k]) => k.toLowerCase() === n)?.[1] ?? '';
+  /** nothing sent yet: the way the request will take (control-room look) */
+  function idleHtml() {
+    if (!LOOK) return `<p class="text-terminal-dim text-xs">${esc(T.noResponse)}</p>`;
+    const u = resolve(cur.url, scope(), new Set(), new Set()).trim();
+    let host = '';
+    try { host = new URL(/^[a-z]+:\/\//i.test(u) ? u : `https://${u}`).host; } catch { /* no address yet */ }
+    if (host.includes('{') || host.includes('%7B')) host = '';
+    const demo = isDemo(u), hop = !demo && bridge ? bridge.base.replace('http://', '') : '';
+    const node = (n: string, t: string, on = false) => `<span class="hop${on ? ' to' : ''}"><b>${esc(n)}</b><small>${esc(t)}</small></span>`;
+    return `<div class="api-idle"><div class="api-way">${node(cap(T.page), 'duvoux.net')}<i></i>${hop ? `${node(cap(T.modeBridge), hop)}<i></i>` : ''}${node(host || cap(T.target), demo ? T.page : u.split('://')[0].toUpperCase().slice(0, 5) || 'HTTPS', true)}</div>
+      <p>${esc(demo ? T.idleDemo : hop ? T.idleBridge : T.idleDirect)} ${esc(T.sendHint)}</p></div>`;
+  }
+  function renderIdle() { if (LOOK && !answer && !failure && !inflight && cur.method !== 'WS') $('api-resp').innerHTML = idleHtml(); }
   function renderResp() {
     const box = $('api-resp');
     if (cur.method === 'WS') return renderWs();
-    if (!answer && !failure) { box.innerHTML = `<p class="text-terminal-dim text-xs">${esc(T.noResponse)}</p>`; return; }
+    if (!answer && !failure) { box.innerHTML = idleHtml(); return; }
     const sec = prepared?.secrets ?? new Set<string>();
-    const warn = (prepared?.warnings ?? []).map((w) => `<p class="text-terminal-yellow text-xs">⚠ ${esc(mask(w, sec))}</p>`).join('');
+    const warn = (prepared?.warnings ?? []).map((w) => `<p class="text-terminal-yellow text-xs">${g('⚠')} ${esc(mask(w, sec))}</p>`).join('');
     if (failure) {
       const hint = failure.phase === 'cors' ? T.errCors : failure.phase === 'mixed' ? T.errMixed : failure.hint === 'bridge' && bridge ? T.errBridge : '';
-      box.innerHTML = `<p class="text-terminal-red font-bold">✗ ${esc(failure.phase)} · ${esc(mask(failure.message, sec))}</p>${hint ? `<p class="text-terminal-yellow text-xs mt-1">${esc(hint)}</p>` : ''}
-        ${!bridge && failure.hint === 'bridge' ? `<button type="button" id="api-plug" class="${BTN} mt-2">${esc(T.connectBtn)}</button>` : ''}${warn}`;
+      box.innerHTML = `<p class="text-terminal-red font-bold">${g('✗')} ${esc(failure.phase)} · ${esc(mask(failure.message, sec))}</p>${hint ? `<p class="text-terminal-yellow text-xs mt-1">${esc(hint)}</p>` : ''}
+        ${!bridge && failure.hint === 'bridge' ? `<button type="button" id="api-plug" class="${BTN} mt-2">${label(T.connectBtn)}</button>` : ''}${warn}`;
       document.getElementById('api-plug')?.addEventListener('click', () => { $('api-conn-detail').hidden = false; $('api-conn').scrollIntoView({ behavior: 'smooth' }); });
       return;
     }
@@ -1097,15 +1156,15 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const tabs: [string, string][] = [['body', T.rBody], ['headers', `${T.rHeaders} (${a.headers.length})`], ['cookies', `${T.rCookies}${cookies.length ? ` (${cookies.length})` : ''}`], ['timing', T.rTiming], ['request', T.rRequest], ['curl', T.rCurl]];
     const dropped: string[] = (a as any).dropped ?? [];
     box.innerHTML = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2">
-        <span class="${statusClass(a.status)} font-bold text-base">${a.opaqueRedirect ? '3xx' : a.status} ${esc(a.reason)}</span>
-        <span>⏱ ${fmtMs(a.timing.total)}</span>
-        <span>⇩ ${fmtSize(a.size)}${a.wireSize && a.wireSize !== a.size ? ` <span class="text-terminal-dim">(${esc(fmt(T.wire, { n: fmtSize(a.wireSize) }))})</span>` : ''}</span>
+        <span class="${statusClass(a.status)} api-code font-bold text-base">${a.opaqueRedirect ? '3xx' : a.status} ${esc(a.reason)}</span>
+        <span class="api-stat">${g('⏱')} ${fmtMs(a.timing.total)}</span>
+        <span class="api-stat">${g('⇩')} ${fmtSize(a.size)}${a.wireSize && a.wireSize !== a.size ? ` <span class="text-terminal-dim">(${esc(fmt(T.wire, { n: fmtSize(a.wireSize) }))})</span>` : ''}</span>
         <span class="text-terminal-dim text-xs">${esc(a.via === 'bridge' ? T.viaBridge : a.via === 'demo' ? T.viaDemo : T.viaDirect)}${a.httpVersion ? ' · ' + esc(a.httpVersion) : ''}${a.peer ? ` · ${esc(T.peer)} ${esc(a.peer)}` : ''}${a.tls ? ` · ${esc(a.tls.version)}${a.tls.verified ? '' : ' ⚠'}` : ''}${a.redirects?.length ? ` · ${a.redirects.length} ${esc(T.redirects)}` : ''}</span>
       </div>
-      ${a.truncated ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(fmt(T.truncated, { n: fmtSize(a.size) }))}</p>` : ''}
-      ${a.opaqueRedirect ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(T.opaque)}</p>` : ''}
-      ${dropped.length ? `<p class="text-terminal-yellow text-xs">⚠ ${esc(fmt(T.dropped, { h: dropped.join(', ') }))}</p>` : ''}${warn}
-      <nav class="flex flex-wrap gap-1 border-b border-terminal-green/20 mb-2">${tabs.map(([k, l]) => `<button type="button" data-rt="${k}" class="api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-terminal-dim hover:text-terminal-green ${respTab === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</nav>
+      ${a.truncated ? `<p class="text-terminal-yellow text-xs">${g('⚠')} ${esc(fmt(T.truncated, { n: fmtSize(a.size) }))}</p>` : ''}
+      ${a.opaqueRedirect ? `<p class="text-terminal-yellow text-xs">${g('⚠')} ${esc(T.opaque)}</p>` : ''}
+      ${dropped.length ? `<p class="text-terminal-yellow text-xs">${g('⚠')} ${esc(fmt(T.dropped, { h: dropped.join(', ') }))}</p>` : ''}${warn}
+      <nav class="flex flex-wrap gap-1 border-b border-terminal-green/20 mb-2">${tabs.map(([k, l]) => `<button type="button" data-rt="${k}" aria-pressed="${respTab === k}" class="api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-terminal-dim hover:text-terminal-green ${respTab === k ? 'on' : ''}">${esc(cap(l))}</button>`).join('')}</nav>
       <div id="api-rv"></div>`;
     box.querySelectorAll<HTMLElement>('[data-rt]').forEach((b) => b.addEventListener('click', () => { respTab = b.dataset.rt!; renderResp(); }));
     const rv = $('api-rv');
@@ -1124,8 +1183,8 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
         + (a.redirects?.length ? `<h3 class="text-terminal-green text-xs font-bold mt-3">${esc(T.redirects)}</h3><ol class="text-xs list-decimal ml-5">${a.redirects.map((r) => `<li><span class="${statusClass(r.status)}">${r.status || '→'}</span> ${esc(mask(r.url, sec))} → ${esc(r.location)}</li>`).join('')}</ol>` : '');
     } else if (respTab === 'curl') {
       const c = toCurl(prepared!.resolved);
-      rv.innerHTML = `<div class="flex gap-1 mb-1"><button type="button" id="api-curl-copy" class="${BTN}">${esc(T.copy)}</button></div><pre class="text-xs whitespace-pre-wrap break-all text-terminal-cyan">${esc(mask(c, sec))}</pre>`;
-      $('api-curl-copy').addEventListener('click', (e) => copy(c, e.target as HTMLElement));
+      rv.innerHTML = `<div class="flex gap-1 mb-1"><button type="button" id="api-curl-copy" class="${BTN}">${label(T.copy)}</button></div><pre class="text-xs whitespace-pre-wrap break-all text-terminal-cyan">${esc(mask(c, sec))}</pre>`;
+      $('api-curl-copy').addEventListener('click', (e) => copy(c, e.currentTarget as HTMLElement));
     }
   }
   function kvView(h: [string, string][]) {
@@ -1138,12 +1197,12 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     let off = 0;
     const rows = parts.filter(([, v]) => v !== undefined).map(([l, v, c]) => {
       const w = Math.max(0.3, (v! / tot) * 100);
-      const r = `<div class="flex items-center gap-2 text-xs"><span class="w-28 text-terminal-dim shrink-0">${esc(l)}</span><div class="grow relative h-3"><div class="bar absolute" style="left:${Math.min(off, 99.7)}%;width:${w}%;background:var(${c})"></div></div><span class="w-20 text-right tabular-nums">${fmtMs(v!)}</span></div>`;
+      const r = `<div class="flex items-center gap-2 text-xs"><span class="w-28 text-terminal-dim shrink-0">${esc(cap(l))}</span><div class="grow relative h-3"><div class="bar absolute" style="left:${Math.min(off, 99.7)}%;width:${w}%;background:var(${c})"></div></div><span class="w-20 text-right tabular-nums">${fmtMs(v!)}</span></div>`;
       off += (v! / tot) * 100;
       return r;
     });
     const tls = a.tls;
-    return rows.join('') + `<div class="flex items-center gap-2 text-xs font-bold mt-1"><span class="w-28 shrink-0">${esc(T.total)}</span><span class="grow"></span><span class="w-20 text-right tabular-nums">${fmtMs(t.total)}</span></div>`
+    return rows.join('') + `<div class="flex items-center gap-2 text-xs font-bold mt-1"><span class="w-28 shrink-0">${esc(cap(T.total))}</span><span class="grow"></span><span class="w-20 text-right tabular-nums">${fmtMs(t.total)}</span></div>`
       + (a.via === 'direct' && t.dns === undefined ? `<p class="text-terminal-dim text-xs mt-2">${esc(T.timingDirect)}</p>` : '')
       + (tls ? `<h3 class="text-terminal-green text-xs font-bold mt-3">TLS · ${esc(T.cert)}</h3>${kvView([['version', tls.version], ['cipher', tls.cipher], ['verified', String(tls.verified)], ...(tls.cert ? [['subject', tls.cert.subject], ['issuer', tls.cert.issuer], ['valid', `${tls.cert.notBefore} → ${tls.cert.notAfter}`], ['SAN', tls.cert.san.join(', ')]] as [string, string][] : [])])}` : '');
   }
@@ -1153,13 +1212,13 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     if (!views.includes(bodyView)) bodyView = kind === 'html' ? 'preview' : 'pretty';
     const text = kind === 'image' || kind === 'binary' ? '' : fromUtf8.decode(a.body);
     rv.innerHTML = `<div class="flex flex-wrap gap-1 mb-2 items-center">
-      ${views.length > 1 ? views.map((v) => `<button type="button" data-bv="${v}" class="${BTN} ${bodyView === v ? 'bg-terminal-green/20' : ''}">${esc(T[v])}</button>`).join('') : ''}
+      ${views.length > 1 ? views.map((v) => `<button type="button" data-bv="${v}" aria-pressed="${bodyView === v}" class="${BTN} ${bodyView === v ? 'bg-terminal-green/20' : ''}">${esc(cap(T[v]))}</button>`).join('') : ''}
       ${kind === 'json' && bodyView === 'pretty' ? `<input id="api-jf" class="${FIELD} text-xs w-56" placeholder="${esc(T.filter)}" value="${esc(filter)}" autocomplete="off" spellcheck="false" />` : ''}
       <span class="text-terminal-dim text-xs">${esc(ct || kind)}</span>
-      <span class="ml-auto flex gap-1">${text ? `<button type="button" id="api-b-copy" class="${BTN}">${esc(T.copy)}</button>` : ''}<button type="button" id="api-b-save" class="${BTN}">${esc(T.save)}</button></span></div>
+      <span class="ml-auto flex gap-1">${text ? `<button type="button" id="api-b-copy" class="${BTN}">${label(T.copy)}</button>` : ''}<button type="button" id="api-b-save" class="${BTN}">${label(T.save)}</button></span></div>
       <div id="api-bv"></div>`;
     rv.querySelectorAll<HTMLElement>('[data-bv]').forEach((b) => b.addEventListener('click', () => { bodyView = b.dataset.bv as typeof bodyView; renderRespBody(rv, a, ct); }));
-    document.getElementById('api-b-copy')?.addEventListener('click', (e) => copy(text, e.target as HTMLElement));
+    document.getElementById('api-b-copy')?.addEventListener('click', (e) => copy(text, e.currentTarget as HTMLElement));
     $('api-b-save').addEventListener('click', () => {
       const ext = { json: 'json', xml: 'xml', html: 'html', text: 'txt', image: (ct.split('/')[1] ?? 'bin').split(/[;+]/)[0], binary: 'bin' }[kind];
       download(`response.${ext}`, a.body, ct || 'application/octet-stream');
@@ -1232,10 +1291,10 @@ const tab = 'api-tab px-2 py-0.5 text-xs border-b-2 border-transparent text-term
     const time = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour12: false }) + '.' + String(t % 1000).padStart(3, '0');
     const prev = document.getElementById('api-ws-msg') as HTMLTextAreaElement | null;
     const draft = prev?.value ?? (cur as any).wsDraft ?? '';
-    box.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-2"><span class="font-bold ${ws && wsState === 'open' ? 'text-terminal-green' : 'text-terminal-dim'}">${ws ? (wsState === 'open' ? '● open' : '…') : '○ ' + esc(T.wsIdle)}</span>
-        <button type="button" id="api-ws-clear" class="${BTN} ml-auto">${esc(T.wsClear)}</button></div>
+    box.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-2"><span class="font-bold ${ws && wsState === 'open' ? 'text-terminal-green' : 'text-terminal-dim'}">${ws ? (wsState === 'open' ? (LOOK ? `<i class="api-on"></i>${esc(T.wsLive)}` : '● open') : '…') : (LOOK ? '' : '○ ') + esc(T.wsIdle)}</span>
+        <button type="button" id="api-ws-clear" class="${BTN} ml-auto">${esc(cap(T.wsClear))}</button></div>
       <div class="flex gap-2 mb-2"><textarea id="api-ws-msg" rows="3" class="${FIELD} grow text-xs" placeholder="${esc(T.wsPh)}" spellcheck="false">${esc(draft)}</textarea>
-        <button type="button" id="api-ws-send" class="${BTN} self-end" ${ws && wsState === 'open' ? '' : 'disabled'}>${esc(T.wsSend)} ↑</button></div>
+        <button type="button" id="api-ws-send" class="${BTN} self-end" ${ws && wsState === 'open' ? '' : 'disabled'}>${esc(cap(T.wsSend))}${LOOK ? '' : ' ↑'}</button></div>
       <div id="api-ws-log" class="text-xs max-h-[55vh] overflow-auto space-y-0.5">${wsLog.slice().reverse().map((m) => {
         const c = m.dir === 'in' ? 'text-terminal-cyan' : m.dir === 'out' ? 'text-terminal-yellow' : m.kind === 'error' ? 'text-terminal-red' : 'text-terminal-dim';
         let body = m.data;

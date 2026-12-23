@@ -1,29 +1,55 @@
 ---
-// Minimal page shell. On duvoux.net the page sits in the site's own layout (header, footer, i18n);
-// here only what the page needs: the terminal palette, the global styles and the full-screen helper.
+// Minimal page shell. On duvoux.net the explorer sits in the site's own layout (header, footer, i18n);
+// here only what the explorer needs: the two looks (control room, terminal), the global styles and the full-screen
+// helper. The fonts are part of the build: a page built from this repository loads nothing from another site.
+import '@fontsource/geist/400.css';
+import '@fontsource/geist/500.css';
+import '@fontsource/geist/600.css';
+import '@fontsource/geist/700.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
 import '../styles/site.css';
+import '../styles/look.css';
+import '../styles/look-tools.css';
+import { topicCss } from '../lib/topicThemes';
+// Which look and which theme (data-app: dark unless light was chosen, whatever the system's setting), before the first paint
+import themeInitUrl from '../scripts/theme-init.js?url';
 
 interface Props { lang: 'fr' | 'en' | 'es'; title: string; description: string }
 const { lang, title, description } = Astro.props;
+const LOOKS = { fr: ['Thème terminal', 'Thème graphite'], en: ['Terminal theme', 'Graphite theme'], es: ['Tema terminal', 'Tema grafito'] }[lang];
 ---
 <!doctype html>
-<html lang={lang} data-app data-theme="dark">
+<html lang={lang} data-app data-topic="tools" data-redone>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" href="data:," />
-    <!-- the desktop app (data-app): dark unless light was chosen with explorerChrome's theme button, whatever the
-         system's setting; set before the first paint so a light desktop shows no white flash -->
-    <script is:inline>if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');</script>
+    <script is:inline src={themeInitUrl}></script>
+    <style is:inline set:html={topicCss('tools')} />
   </head>
   <body class="bg-terminal-bg text-terminal-white font-mono min-h-screen">
     <slot />
+    <footer class="border-t border-terminal-green/20 p-4 text-center text-xs mt-8">
+      <button id="topic-toggle" type="button" class="text-xs border border-terminal-green/40 text-terminal-dim hover:text-terminal-green px-2.5 py-1 rounded-full">
+        <span class="on-topic">{LOOKS[0]}</span><span class="on-site">{LOOKS[1]}</span>
+      </button>
+    </footer>
   </body>
 </html>
 
 <script>
   import { initExplorerChrome } from '../lib/explorerChrome';
+  import { drawIcons } from '../lib/awsLook';
   initExplorerChrome();
+  // The buttons explorerChrome puts over the page: their symbols as icons
+  drawIcons(document.querySelector<HTMLElement>('main[data-explorer] > div:first-child'));
+  // The other look lays the page out differently: remembered in this browser, and the page is loaded again
+  document.getElementById('topic-toggle')?.addEventListener('click', () => {
+    if (document.documentElement.classList.contains('topic-theme')) localStorage.setItem('duvoux-terminal', '1');
+    else localStorage.removeItem('duvoux-terminal');
+    location.reload();
+  });
 </script>

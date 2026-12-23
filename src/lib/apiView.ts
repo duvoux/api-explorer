@@ -100,4 +100,5 @@ export function hexDump(b: Uint8Array, max = 4096): string {
   return lines.join('\n');
 }
 
-export const statusClass = (s: number) => (s >= 500 ? 'text-terminal-red' : s >= 400 ? 'text-terminal-yellow' : s >= 300 ? 'text-terminal-cyan' : s >= 200 ? 'text-terminal-green' : 'text-terminal-gray');
+/** colour of a status; st-2 … st-5: its class for the control-room look */
+export const statusClass = (s: number) => `st-${Math.floor(s / 100)} ` + (s >= 500 ? 'text-terminal-red' : s >= 400 ? 'text-terminal-yellow' : s >= 300 ? 'text-terminal-cyan' : s >= 200 ? 'text-terminal-green' : 'text-terminal-gray');

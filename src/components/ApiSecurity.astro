@@ -1,6 +1,9 @@
 ---
 // /api/securite: the security model of the /api HTTP client and its local bridge, in the three site languages.
 // The bridge's SHA-256 is computed at build time from the very file the site serves.
+import ReadingToc from './ReadingToc.astro';
+import ToolMap from './ToolMap.astro';
+import { slug, withCode } from '../lib/reading';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -154,13 +157,23 @@ const C: Record<Props['lang'], { title: string; intro: string; back: string; che
   },
 };
 const T = C[lang];
+// Who talks to whom, drawn: only what the text below says
+const MAP = {
+  fr: { label: 'Qui parle à qui', nodes: { page: { at: [0, 0], name: 'Navigateur', text: 'la page' }, bridge: { at: [1, 0], name: 'Pont local', text: '127.0.0.1, avec jeton', state: 'on' }, end: { at: [2, 0], name: 'Serveur appelé', text: 'direct ou par le pont' }, site: { at: [0, 1], name: 'duvoux.net', text: 'fichiers statiques' } } },
+  en: { label: 'Who talks to whom', nodes: { page: { at: [0, 0], name: 'Browser', text: 'the page' }, bridge: { at: [1, 0], name: 'Local bridge', text: '127.0.0.1, token', state: 'on' }, end: { at: [2, 0], name: 'Server called', text: 'direct or by bridge' }, site: { at: [0, 1], name: 'duvoux.net', text: 'static files' } } },
+  es: { label: 'Quién habla con quién', nodes: { page: { at: [0, 0], name: 'Navegador', text: 'la página' }, bridge: { at: [1, 0], name: 'Puente local', text: '127.0.0.1, con token', state: 'on' }, end: { at: [2, 0], name: 'Servidor llamado', text: 'directo o por puente' }, site: { at: [0, 1], name: 'duvoux.net', text: 'archivos estáticos' } } },
+}[lang];
+const LINKS: [string, string, 'lit'?][] = [['page', 'bridge', 'lit'], ['bridge', 'end', 'lit'], ['site', 'page']];
 const code = 'bg-black/40 border border-terminal-green/20 rounded px-2 py-1 text-terminal-cyan break-all';
 ---
 
-<article class="font-mono text-sm text-terminal-white space-y-6">
-  <h1 class="text-2xl text-terminal-green font-bold">🔒 {T.title}</h1>
+<article class="sc font-mono text-sm text-terminal-white space-y-6">
+  <h1 class="text-2xl text-terminal-green font-bold"><span class="lk-skip">🔒 </span>{T.title}</h1>
   <p>{T.intro}</p>
   <p class="text-xs"><a href={page} class="text-terminal-green underline">{T.back}</a></p>
+
+  <ReadingToc lang={lang} items={T.blocks.map((b) => b.h)} />
+  <ToolMap label={MAP.label} nodes={MAP.nodes} links={LINKS} />
 
   <section class="border border-terminal-green/30 rounded p-4 space-y-2">
     <p class="text-terminal-dim">api-bridge.py · {kib} KiB · {lines} {({ fr: 'lignes', en: 'lines', es: 'líneas' })[lang]} · SHA-256</p>
@@ -173,14 +186,14 @@ const code = 'bg-black/40 border border-terminal-green/20 rounded px-2 py-1 text
 
   {T.blocks.map((b) => (
     <section>
-      <h2 class="text-lg text-terminal-green font-bold mb-2">{b.h}</h2>
-      {b.p?.map((t) => <p class="mb-2">{t}</p>)}
+      <h2 class="text-lg text-terminal-green font-bold mb-2" id={slug(b.h)}>{b.h}</h2>
+      {b.p?.map((t) => <p class="mb-2" set:html={withCode(t)} />)}
       {b.rows && (
         <dl class="grid gap-x-4 gap-y-2 sm:grid-cols-[12rem_1fr]">
-          {b.rows.map(([k, v]) => (<><dt class="text-terminal-cyan">{k}</dt><dd>{v}</dd></>))}
+          {b.rows.map(([k, v]) => (<><dt class="text-terminal-cyan">{k}</dt><dd set:html={withCode(v)} /></>))}
         </dl>
       )}
-      {b.list && <ul class="list-disc ml-5 space-y-1">{b.list.map((t) => <li>{t}</li>)}</ul>}
+      {b.list && <ul class="list-disc ml-5 space-y-1">{b.list.map((t) => <li set:html={withCode(t)} />)}</ul>}
     </section>
   ))}
 </article>

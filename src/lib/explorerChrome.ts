@@ -36,7 +36,7 @@ export function initExplorerChrome() {
   if (!top || !h1 || !bar) return;
   const title = document.createElement('span');
   title.className = 'text-terminal-green font-bold text-sm ml-3';
-  title.textContent = h1.textContent?.trim() ?? '';
+  title.innerHTML = h1.innerHTML; // with the parts one look or the other hides
   title.hidden = true;
   top.firstElementChild?.after(title);
   const fold = document.createElement('button');
@@ -58,7 +58,7 @@ export function initExplorerChrome() {
     tb.title = T.theme;
     // dark unless the visitor chose otherwise ('auto' follows the system, except in the desktop apps)
     type Th = 'light' | 'dark' | 'auto';
-    const saved = (): Th => { const v = localStorage.getItem('theme'); return v === 'light' || v === 'auto' ? v : 'dark'; };
+    const saved = (): Th => { const v = localStorage.getItem('theme'); return v === 'light' || v === 'auto' || v === 'dark' ? v : root.dataset.themeDefault === 'light' ? 'light' : 'dark'; };
     const apply = (t: Th) => {
       const eff = t === 'auto' ? (app ? 'dark' : null) : t;
       if (eff) root.setAttribute('data-theme', eff); else root.removeAttribute('data-theme');

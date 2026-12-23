@@ -1,0 +1,127 @@
+/* Shared base of the redesigned pages (<html data-redone class="topic-theme">): lettering, fields, buttons, tables
+   and links. A topic sets the tokens below in its own file (look-<topic>.css) and draws its layout there.
+   Without the class, the page keeps the terminal look: nothing here applies. */
+/* Overpass draws the middle dot without its spaces: taken from another face */
+@font-face { font-family: 'lk-dot'; src: local('Arial'), local('Helvetica'), local('Roboto'), local('Liberation Sans'); unicode-range: U+B7; }
+
+/* drawn for this look only */
+html:not(.topic-theme[data-redone]) .lk-only { display: none; }
+
+html.topic-theme[data-redone] {
+  --lk-font: system-ui, sans-serif;
+  --lk-panel: #ffffff;
+  --lk-ink: var(--t-white);
+  --lk-soft: var(--t-dim);
+  --lk-line: color-mix(in srgb, var(--t-white) 18%, transparent);
+  --lk-edge: 2px solid var(--lk-ink);
+  --lk-radius: 6px;
+  --lk-main: var(--t-blue);
+  --lk-on-main: #ffffff;
+  --lk-mark: #ffcf33;
+  --lk-on-mark: #1b1b1b;
+  --lk-shadow: 0 12px 28px rgb(40 34 10 / 0.2);
+  color-scheme: light;
+}
+html.topic-theme[data-redone][data-theme='dark'] { color-scheme: dark; }
+html.topic-theme[data-redone]:not([data-theme]) { color-scheme: light dark; }
+
+html.topic-theme[data-redone] body,
+html.topic-theme[data-redone] body .font-mono { font-family: var(--lk-font); }
+html.topic-theme[data-redone] main .text-xs { font-size: 0.9375rem; line-height: 1.45; }
+html.topic-theme[data-redone] main .text-sm { font-size: 1rem; line-height: 1.45; }
+html.topic-theme[data-redone] footer { font-size: 0.875rem; }
+html.topic-theme[data-redone] main table { font-variant-numeric: tabular-nums; }
+
+/* fields */
+html.topic-theme[data-redone] main :is(select, input:not([type='radio'], [type='checkbox'], [type='range'])) {
+  min-height: 46px;
+  padding: 9px 12px;
+  border: var(--lk-edge);
+  border-radius: var(--lk-radius);
+  background-color: var(--lk-panel);
+  color: var(--lk-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+html.topic-theme[data-redone] main input::placeholder { color: var(--lk-soft); font-weight: 400; opacity: 1; }
+html.topic-theme[data-redone] main select:not(#_) {
+  appearance: none;
+  max-width: 100%;
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 19px) 55%, calc(100% - 13px) 55%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+html.topic-theme[data-redone] main input { text-overflow: ellipsis; }
+html.topic-theme[data-redone] main option { background: var(--lk-panel); color: var(--lk-ink); }
+html.topic-theme[data-redone] main :is([type='checkbox'], [type='radio']) { width: 18px; height: 18px; accent-color: var(--lk-main); flex: none; }
+html.topic-theme[data-redone] main [type='range'] { accent-color: var(--lk-main); height: 28px; }
+html.topic-theme[data-redone] :is(main, #topic-toggle):is(:focus-visible),
+html.topic-theme[data-redone] main :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--lk-main); outline-offset: 2px; box-shadow: none; }
+
+/* buttons */
+html.topic-theme[data-redone] main .lk-btn,
+html.topic-theme[data-redone] main button.border,
+html.topic-theme[data-redone] main a.border {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 13px;
+  border: var(--lk-edge);
+  border-radius: var(--lk-radius);
+  background: var(--lk-panel);
+  color: var(--lk-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+html.topic-theme[data-redone] main :is(button.border, a.border):hover { background: var(--lk-mark); color: var(--lk-on-mark); }
+html.topic-theme[data-redone] main [aria-pressed='true'].border { background: var(--lk-ink); color: var(--lk-panel); }
+html.topic-theme[data-redone] main button.lk-primary {
+  min-height: 52px;
+  border-color: var(--lk-main);
+  background: var(--lk-main);
+  color: var(--lk-on-main);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+html.topic-theme[data-redone] main button.lk-primary:hover { background: var(--lk-ink); border-color: var(--lk-ink); color: var(--lk-panel); }
+html.topic-theme[data-redone] main button:disabled { opacity: 0.55; }
+
+/* a choice between two or three things */
+html.topic-theme[data-redone] main .lk-seg { gap: 0; border: var(--lk-edge); border-radius: var(--lk-radius); overflow: hidden; background: var(--lk-panel); }
+html.topic-theme[data-redone] main .lk-seg label { flex: 1; justify-content: center; min-height: 42px; padding: 6px 4px; font-weight: 600; white-space: nowrap; cursor: pointer; text-align: center; }
+html.topic-theme[data-redone] main .lk-seg input { position: absolute; opacity: 0; pointer-events: none; }
+html.topic-theme[data-redone] main .lk-seg label:has(:checked) { background: var(--lk-ink); color: var(--lk-panel); }
+html.topic-theme[data-redone] main .lk-seg label:has(:focus-visible) { outline: 3px solid var(--lk-main); outline-offset: -3px; }
+
+/* a label above its field; the pair goes when both are hidden */
+html.topic-theme[data-redone] main .lk-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html.topic-theme[data-redone] main .lk-field:not(:has(> :not([hidden]))) { display: none; }
+html.topic-theme[data-redone] main .lk-field > :is(label, span):first-child { color: var(--lk-ink); font-size: 0.875rem; }
+html.topic-theme[data-redone] .lk-skip { display: none; }
+
+/* tables */
+html.topic-theme[data-redone] main th { padding: 10px 12px; color: var(--lk-ink); font-size: 0.875rem; font-weight: 800; border-bottom: var(--lk-edge); background: var(--lk-panel); }
+html.topic-theme[data-redone] main td { padding: 11px 12px; border-bottom: 1px solid var(--lk-line); border-top: 0; }
+html.topic-theme[data-redone] main tbody tr { cursor: pointer; }
+html.topic-theme[data-redone] main tbody tr:hover { background: color-mix(in srgb, var(--lk-mark) 22%, transparent); }
+
+/* the way back to the terminal look: at the foot of the page, over nothing */
+html.topic-theme[data-redone] #topic-toggle { position: static; display: block; margin: 8px auto 0; min-height: 36px; padding: 6px 14px; border: var(--lk-edge); background: var(--lk-panel); color: var(--lk-ink); font-family: var(--lk-font); font-size: 0.875rem; }
+
+/* on a phone, the header's buttons (theme, fold, full screen, languages) show their sign alone: one row; the words stay for screen readers */
+@media (max-width: 767px) {
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child { flex-wrap: nowrap; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child { flex-wrap: nowrap; gap: 4px; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > * { padding-inline: 7px; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > button { justify-content: flex-start; width: 40px; padding: 4px 0 4px 13px; overflow: hidden; text-align: left; white-space: nowrap; word-spacing: 40px; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > a { white-space: nowrap; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > a { justify-content: center; width: 40px; padding-inline: 0; font-size: 0; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > a::after { content: 'FR'; font-size: 0.875rem; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > a[href^='/en']::after { content: 'EN'; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > a[href^='/es']::after { content: 'ES'; }
+}

@@ -1,0 +1,41 @@
+---
+// A small map of what a tool shows, beside its title before anything is connected (control-room look only): boxes on a
+// grid (column, row) and the links between them; the lit ones make the path one follows.
+interface Node { at: [number, number]; name: string; text: string; state?: 'ok' | 'bad' | 'on' }
+interface Props { label: string; nodes: Record<string, Node>; links: [string, string, 'lit'?][] }
+const { label, nodes, links } = Astro.props;
+const W = 168, H = 62, DX = 214, DY = 84;
+const all = Object.values(nodes);
+const w = Math.max(...all.map((n) => n.at[0])) * DX + W, h = Math.max(...all.map((n) => n.at[1])) * DY + H;
+const pos = (n: Node) => [n.at[0] * DX, n.at[1] * DY];
+const path = ([a, b]: [string, string, 'lit'?]) => {
+  const [x, y] = pos(nodes[a]), [u, v] = pos(nodes[b]);
+  if (x === u) return y < v ? `M${x + W / 2} ${y + H}V${v}` : `M${x + W / 2} ${y}V${v + H}`; // one above the other
+  const m = (u - x - W) / 2;
+  return `M${x + W} ${y + H / 2}C${x + W + m} ${y + H / 2} ${u - m} ${v + H / 2} ${u} ${v + H / 2}`;
+};
+---
+<div class="lk-only lk-art">
+  <svg viewBox={`-2 -2 ${w + 4} ${h + 4}`} role="img" aria-label={label}>
+    {[...links].sort((a, b) => Number(!!a[2]) - Number(!!b[2])).map((l) => <path class:list={['tm-link', l[2]]} d={path(l)} />)}
+    {all.map((n) => { const [x, y] = pos(n); return (
+      <g class:list={['tm-node', n.state ?? 'ok']} transform={`translate(${x} ${y})`}>
+        <rect width={W} height={H} rx="11" /><circle cx="20" cy="23" r="5" />
+        <text x="34" y="28.500" class="tm-name">{n.name}</text><text x="16" y="48.500">{n.text}</text>
+      </g>
+    ); })}
+  </svg>
+</div>
+<style is:global>
+  .lk-art .tm-link { fill: none; stroke: var(--lk-rule); stroke-width: 1.6; }
+  .lk-art .tm-link.lit { stroke: var(--lk-main); stroke-width: 3; stroke-dasharray: 10 6; animation: tm-flow 1.2s linear infinite; }
+  .lk-art .tm-node rect { fill: var(--lk-panel); stroke: var(--lk-rule); stroke-width: 1.4; }
+  .lk-art .tm-node text { fill: var(--lk-soft); font-size: 14px; }
+  .lk-art .tm-node .tm-name { fill: var(--lk-ink); font-size: 16px; font-weight: 600; }
+  .lk-art .tm-node circle { fill: var(--lk-main); }
+  .lk-art .tm-node.bad circle { fill: var(--t-red); }
+  .lk-art .tm-node.on rect { fill: var(--lk-lime); stroke: var(--lk-lime); }
+  .lk-art .tm-node.on :is(circle, text, .tm-name) { fill: #17200a; }
+  @keyframes tm-flow { to { stroke-dashoffset: -16; } }
+  @media (prefers-reduced-motion: reduce) { .lk-art .tm-link.lit { animation: none; stroke-dasharray: none; } }
+</style>

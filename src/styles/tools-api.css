@@ -1,0 +1,191 @@
+/* /api in the control-room look: the request line is the hero, the answer under it, the collections on the left
+   (after the answer on a phone). */
+html.topic-theme[data-topic='tools'] #api {
+  /* syntax: lime words, amber strings, violet numbers, blue names; the same hues darkened on white */
+  --sx-word: light-dark(#3f6212, #c8f560);
+  --sx-str: light-dark(#8a4b00, #ffcf7a);
+  --sx-num: light-dark(#6741b8, #c3b1ff);
+  --sx-name: light-dark(#0e6377, #8fd8e8);
+  --sx-op: light-dark(#b0360b, #ff9d78);
+  --sx-note: light-dark(#626e69, #8f9995);
+}
+/* always at work: the introduction in one line, the rest at the foot of the page */
+html.topic-theme[data-topic='tools'] main:has(#api) { display: flex; flex-direction: column; }
+html.topic-theme[data-topic='tools'] main:has(#api) > h1 { margin: -46px 0 4px; width: max-content; max-width: 50%; font-size: 1.625rem; line-height: 34px; letter-spacing: -0.03em; }
+html.topic-theme[data-topic='tools'] main:has(#api) > .lk-lead { max-width: none; margin: 0 0 14px; font-size: 1rem; }
+html.topic-theme[data-topic='tools'] main:has(#api) > .lk-more { order: 9; margin: 22px 0 0; }
+html.topic-theme[data-topic='tools'].explorer-full main:has(#api) > .lk-lead { display: none; }
+
+/* how the request leaves: direct, or through the bridge */
+html.topic-theme[data-topic='tools'] main #api .lk-status { margin-bottom: 18px; padding: 8px 8px 8px 16px; }
+html.topic-theme[data-topic='tools'] #api #api-mode { display: inline-flex; align-items: center; gap: 9px; color: var(--lk-ink); font-weight: 600; }
+html.topic-theme[data-topic='tools'] #api #api-mode::before { content: ''; width: 9px; height: 9px; border: 2px solid var(--t-yellow); border-radius: 50%; }
+html.topic-theme[data-topic='tools'] #api #api-mode.on::before { border-color: var(--lk-main); background: var(--lk-main); }
+html.topic-theme[data-topic='tools'] main #api .lk-status button.border { min-height: 32px; font-size: 0.875rem; background: none; }
+html.topic-theme[data-topic='tools'] main #api .lk-status button.border:hover { background: var(--lk-mark); }
+html.topic-theme[data-topic='tools'] main #api #api-demo.on { border-color: var(--lk-on); background: var(--lk-on); color: var(--lk-on-ink); }
+html.topic-theme[data-topic='tools'] #api #api-conn-detail { max-width: 58rem; margin: 10px 0 0; padding: 16px 8px 10px 0; border-top: 1px solid var(--lk-line); }
+html.topic-theme[data-topic='tools'] #api #api-conn-detail ol { line-height: 1.8; }
+html.topic-theme[data-topic='tools'] #api #api-conn-form { margin: 16px 0; } html.topic-theme[data-topic='tools'] main #api #api-conn-form :is(input, button) { min-height: 40px; }
+html.topic-theme[data-topic='tools'] #api .api-why { color: var(--lk-soft); font-size: 0.875rem; line-height: 1.55; } html.topic-theme[data-topic='tools'] #api .api-why summary { padding: 8px 0; color: var(--lk-ink); } html.topic-theme[data-topic='tools'] #api .api-why details p { padding-bottom: 8px; }
+
+html.topic-theme[data-topic='tools'] #api .api-work { gap: 22px; }
+@media (min-width: 1024px) { html.topic-theme[data-topic='tools'] #api .api-work { grid-template-columns: 284px minmax(0, 1fr); gap: 24px; } html.topic-theme[data-topic='tools'] main #api .api-side { top: 72px; max-height: calc(100vh - 90px); } }
+
+/* collections and history */
+html.topic-theme[data-topic='tools'] main #api .api-side { padding: 10px; border-color: var(--lk-line); background: var(--lk-side); }
+html.topic-theme[data-topic='tools'] #api .api-seg { gap: 2px; margin-bottom: 10px; padding: 3px; border-radius: 9px; background: var(--lk-mark); }
+html.topic-theme[data-topic='tools'] #api .api-seg .api-tab { flex: 1; min-height: 32px; border: 0; border-radius: 7px; font-size: 0.9375rem; color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] #api .api-seg .api-tab.on { background: var(--lk-panel); color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'][data-theme='dark'] #api .api-seg .api-tab.on { background: var(--lk-on); }
+html.topic-theme[data-topic='tools'] main #api .api-colacts { gap: 4px; }
+html.topic-theme[data-topic='tools'] main #api .api-side button.border { flex: 1 1 auto; min-height: 32px; padding: 3px 8px; font-size: 0.875rem; background: none; }
+html.topic-theme[data-topic='tools'] main #api .api-colacts button.border { gap: 5px; padding: 3px 4px; font-size: 0.8125rem; }
+html.topic-theme[data-topic='tools'] main #api .api-side button.border:hover { background: var(--lk-mark); }
+html.topic-theme[data-topic='tools'] #api .tree-row { position: relative; min-height: 32px; gap: 8px; margin-bottom: 1px; padding: 3px 8px; border-radius: 7px; color: var(--lk-ink); font-size: 0.875rem; }
+html.topic-theme[data-topic='tools'] #api .tree-row:hover { background: var(--lk-mark); }
+html.topic-theme[data-topic='tools'] #api .tree-row.cur { background: var(--lk-on); color: var(--lk-on-ink); }
+html.topic-theme[data-topic='tools'] #api .tree-row:focus-visible { outline: 2px solid var(--lk-main); outline-offset: -2px; }
+html.topic-theme[data-topic='tools'] #api .tree-row[data-k='col'] { font-weight: 600; } html.topic-theme[data-topic='tools'] #api .tree-row[data-k='col'] .text-terminal-green { color: inherit; }
+html.topic-theme[data-topic='tools'] #api .tree-row > .text-terminal-yellow { color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] #api .tree-row .acts { position: absolute; right: 3px; top: 2px; bottom: 2px; gap: 0; border-radius: 6px; background: var(--lk-mark); }
+html.topic-theme[data-topic='tools'] #api .tree-row .acts button { display: grid; place-items: center; width: 26px; border-radius: 5px; color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] #api .tree-row .acts button:hover { background: var(--lk-on); color: var(--lk-on-ink); }
+html.topic-theme[data-topic='tools'] #api .tree-row .acts .lk-ico { width: 15px; height: 15px; }
+html.topic-theme[data-topic='tools'] #api .api-more { display: none; }
+/* methods: one colour each */
+html.topic-theme[data-topic='tools'] #api [class*='m-'][class*='w-['] { width: 44px; font-family: var(--lk-mono); font-size: 0.75rem; font-weight: 500; }
+html.topic-theme[data-topic='tools'] #api .m-GET { color: var(--sx-word); } html.topic-theme[data-topic='tools'] #api .m-POST { color: var(--sx-str); } html.topic-theme[data-topic='tools'] #api :is(.m-PUT, .m-PATCH) { color: var(--sx-name); }
+html.topic-theme[data-topic='tools'] #api .tree-row.cur > [class*='m-'] { color: inherit; }
+html.topic-theme[data-topic='tools'] #api .m-DELETE { color: var(--t-red); } html.topic-theme[data-topic='tools'] #api .m-WS { color: var(--sx-num); } html.topic-theme[data-topic='tools'] #api :is(.m-HEAD, .m-OPTIONS) { color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] #api .st-2, html.topic-theme[data-topic='tools'] #api #api-ws-log .text-terminal-green { color: var(--sx-word); }
+
+/* the request */
+html.topic-theme[data-topic='tools'] main #api .api-req { padding: 0; border: 0; background: none; }
+html.topic-theme[data-topic='tools'] #api .api-top { gap: 6px 12px; font-size: 0.875rem; }
+html.topic-theme[data-topic='tools'] main #api #api-name { flex: 1 1 14rem; min-width: 0; min-height: 36px; margin-left: -8px; padding: 2px 8px; border-color: transparent; background: none; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.025em; }
+html.topic-theme[data-topic='tools'] main #api #api-name::placeholder { font-weight: 500; }
+html.topic-theme[data-topic='tools'] main #api #api-name:hover { background: var(--lk-mark); } html.topic-theme[data-topic='tools'] main #api #api-name:focus { border-color: var(--lk-rule); background: var(--lk-panel); }
+html.topic-theme[data-topic='tools'] #api .api-env { gap: 8px; }
+html.topic-theme[data-topic='tools'] main #api .api-top :is(select, button.border) { min-height: 34px; font-size: 0.875rem; }
+html.topic-theme[data-topic='tools'] #api #api-env { max-width: 13rem; }
+html.topic-theme[data-topic='tools'] #api #api-line { gap: 0; margin-top: 12px; padding: 5px; border: 1.5px solid var(--lk-rule); border-radius: 13px; background: var(--lk-deep); box-shadow: 0 1px 0 rgb(0 0 0 / 0.04); }
+html.topic-theme[data-topic='tools'] #api #api-line:focus-within { border-color: var(--lk-main); }
+html.topic-theme[data-topic='tools'] main #api #api-line :is(select, input) { min-height: 48px; border-color: transparent; background-color: transparent; font-family: var(--lk-mono); font-size: 1.0625rem; }
+html.topic-theme[data-topic='tools'] main #api #api-line input:focus-visible { outline: 0; }
+html.topic-theme[data-topic='tools'] main #api #api-method { flex: none; width: 116px; font-weight: 500; }
+html.topic-theme[data-topic='tools'] main #api #api-method[class*='m-GET'] { color: var(--sx-word); } html.topic-theme[data-topic='tools'] main #api #api-method[class*='m-POST'] { color: var(--sx-str); } html.topic-theme[data-topic='tools'] main #api #api-method:is([class*='m-PUT'], [class*='m-PATCH']) { color: var(--sx-name); }
+html.topic-theme[data-topic='tools'] main #api #api-method[class*='m-DELETE'] { color: var(--t-red); } html.topic-theme[data-topic='tools'] main #api #api-method[class*='m-WS'] { color: var(--sx-num); } html.topic-theme[data-topic='tools'] main #api #api-method:is([class*='m-HEAD'], [class*='m-OPTIONS']) { color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] main #api #api-url { border-left: 1px solid var(--lk-line); border-radius: 0; padding: 5px 16px; }
+html.topic-theme[data-topic='tools'] main #api #api-send { min-height: 48px; min-width: 116px; padding: 8px 24px; border-radius: 9px; font-size: 1.0625rem; font-weight: 600; }
+html.topic-theme[data-topic='tools'] #api #api-resolved { padding-left: 6px; font-size: 0.875rem; } html.topic-theme[data-topic='tools'] #api #api-resolved .text-terminal-cyan { font-family: var(--lk-mono); font-size: 0.8125rem; }
+html.topic-theme[data-topic='tools'] #api :is(#api-tabs, #api-resp nav) { gap: 2px; border-color: var(--lk-line); }
+html.topic-theme[data-topic='tools'] #api #api-tabs { margin-top: 14px; }
+html.topic-theme[data-topic='tools'] #api :is(#api-tabs, #api-resp nav) .api-tab { min-height: 38px; margin-bottom: -1px; padding: 5px 12px; font-size: 0.9375rem; color: var(--lk-soft); white-space: nowrap; }
+html.topic-theme[data-topic='tools'] #api #api-tabs .api-tab { display: inline-block; } html.topic-theme[data-topic='tools'] #api #api-tabs .api-tab::first-letter, html.topic-theme[data-topic='tools'] #api .api-seg .api-tab::first-letter { text-transform: uppercase; }
+html.topic-theme[data-topic='tools'] #api .api-tab:hover { color: var(--lk-ink); } html.topic-theme[data-topic='tools'] #api .api-tab.on { border-color: var(--lk-main); color: var(--lk-ink); font-weight: 500; }
+html.topic-theme[data-topic='tools'] #api #api-panel { min-height: 5rem; padding-top: 6px; }
+html.topic-theme[data-topic='tools'] main #api :is(.api-choice, #api-rv) button.border { min-height: 32px; font-size: 0.875rem; background: none; }
+html.topic-theme[data-topic='tools'] main #api :is(.api-choice, #api-rv) button.border:hover { background: var(--lk-mark); color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main #api button.border.bg-terminal-green\/20:not(#_) { border-color: var(--lk-on); background: var(--lk-on); color: var(--lk-on-ink); }
+/* names and values: a ruled table one types in */
+html.topic-theme[data-topic='tools'] #api .api-kv { gap: 0; margin: 0; border-bottom: 1px solid var(--lk-line); }
+html.topic-theme[data-topic='tools'] main #api .api-kv > input:not([type='checkbox'], [type='file']) { min-height: 40px; border-color: transparent; border-radius: 0; background: none; font-family: var(--lk-mono); font-size: 0.875rem; }
+html.topic-theme[data-topic='tools'] main #api .api-kv > input[data-f='k'] { margin-left: 6px; color: var(--sx-name); }
+html.topic-theme[data-topic='tools'] main #api .api-kv > input[data-f='v'], html.topic-theme[data-topic='tools'] main #api .api-kv > [data-f='pick'] { border-left: 1px solid var(--lk-line); }
+html.topic-theme[data-topic='tools'] main #api .api-kv > input:focus-visible { outline: 0; box-shadow: inset 0 -2px var(--lk-main); }
+html.topic-theme[data-topic='tools'] main #api .api-kv > button.border { flex: none; width: 36px; min-height: 36px; padding: 0; border-color: transparent; background: none; color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] main #api .api-kv > button.border[data-f='pick'] { flex: 1; width: auto; justify-content: flex-start; padding: 0 12px; border-radius: 0; }
+html.topic-theme[data-topic='tools'] main #api .api-kv > button.border:hover { background: var(--lk-mark); color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main #api .api-kv > button.border[aria-pressed='true'] { background: none; color: var(--t-yellow); }
+html.topic-theme[data-topic='tools'] #api .api-lab { max-width: 46rem; margin-bottom: 8px; }
+/* the body, coloured */
+html.topic-theme[data-topic='tools'] #api .api-ed { position: relative; height: clamp(9rem, 26vh, 20rem); min-height: 6rem; overflow: hidden; resize: vertical; border: 1px solid var(--lk-rule); border-radius: 11px; background: var(--lk-deep); }
+html.topic-theme[data-topic='tools'] #api .api-ed:focus-within { border-color: color-mix(in srgb, var(--lk-main) 60%, var(--lk-rule)); }
+html.topic-theme[data-topic='tools'] main #api .api-ed > :is(pre, textarea) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 12px 16px; border: 0; background: none; font: 400 0.875rem/1.65 var(--lk-mono); white-space: pre; tab-size: 2; overflow: auto; }
+html.topic-theme[data-topic='tools'] main #api .api-ed > pre { overflow: hidden; pointer-events: none; color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main #api .api-ed > textarea { resize: none; color: transparent; caret-color: var(--lk-main); }
+html.topic-theme[data-topic='tools'] main #api .api-ed > textarea:focus-visible { outline: 0; }
+html.topic-theme[data-topic='tools'] #api .api-ed > textarea::selection { background: color-mix(in srgb, var(--sx-name) 32%, transparent); }
+html.topic-theme[data-topic='tools'] main #api textarea { padding: 10px 14px; }
+
+/* colours of JSON */
+html.topic-theme[data-topic='tools'] #api .j-key { color: var(--sx-name); } html.topic-theme[data-topic='tools'] #api .j-str { color: var(--sx-str); } html.topic-theme[data-topic='tools'] #api .j-num { color: var(--sx-num); } html.topic-theme[data-topic='tools'] #api :is(.j-bool, .j-null) { color: var(--sx-op); }
+html.topic-theme[data-topic='tools'] #api .j-var { border-radius: 4px; background: color-mix(in srgb, var(--lk-lime) 26%, transparent); color: var(--lk-ink); }
+
+/* the answer */
+html.topic-theme[data-topic='tools'] main #api #api-resp { margin-top: 20px; padding: 14px 16px 16px; border-color: var(--lk-line); scroll-margin-top: 68px; }
+html.topic-theme[data-topic='tools'] #api .api-req { scroll-margin-top: 68px; }
+html.topic-theme[data-topic='tools'] #api .api-code { font-size: 1.5rem; letter-spacing: -0.03em; font-weight: 600; line-height: 1.2; }
+html.topic-theme[data-topic='tools'] #api .api-stat { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9375rem; font-weight: 500; } html.topic-theme[data-topic='tools'] #api .api-stat .lk-ico { color: var(--lk-soft); }
+html.topic-theme[data-topic='tools'] #api #api-rv pre { font-size: 0.8125rem; line-height: 1.65; }
+html.topic-theme[data-topic='tools'] #api #api-bv > pre { padding: 14px 16px; border-radius: 10px; background: var(--lk-deep); }
+html.topic-theme[data-topic='tools'] #api #api-rv > pre { padding: 12px 16px; border: 0; border-radius: 10px; background: var(--lk-deep); color: var(--lk-ink); }
+html.topic-theme[data-topic='tools'] main #api #api-jf { min-height: 32px; font-family: var(--lk-mono); font-size: 0.8125rem; }
+html.topic-theme[data-topic='tools'] main #api #api-rv table { font-size: 0.8125rem; } html.topic-theme[data-topic='tools'] main #api #api-rv tr { border: 0; cursor: default; }
+html.topic-theme[data-topic='tools'] main #api #api-rv td { padding: 7px 12px 7px 4px; font-family: var(--lk-mono); } html.topic-theme[data-topic='tools'] #api #api-rv td.text-terminal-cyan { color: var(--sx-name); }
+html.topic-theme[data-topic='tools'] #api .bar { height: 10px; margin-top: 1px; border-radius: 5px; }
+/* before the first answer: the way the request takes */
+html.topic-theme[data-topic='tools'] #api .api-idle { padding: 14px 6px 10px; color: var(--lk-soft); font-size: 0.9375rem; }
+html.topic-theme[data-topic='tools'] #api .api-way { display: flex; align-items: center; margin-bottom: 14px; }
+html.topic-theme[data-topic='tools'] #api .api-way .hop { display: flex; flex-direction: column; min-width: 0; padding: 10px 16px; border: 1px solid var(--lk-rule); border-radius: 11px; }
+html.topic-theme[data-topic='tools'] #api .api-way b { overflow: hidden; color: var(--lk-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } html.topic-theme[data-topic='tools'] #api .api-way small { font-size: 0.8125rem; }
+html.topic-theme[data-topic='tools'] #api .api-way .to { border-color: var(--lk-lime); background: var(--lk-lime); color: #17200a; } html.topic-theme[data-topic='tools'] #api .api-way .to b { color: #17200a; }
+html.topic-theme[data-topic='tools'] #api .api-way > i { flex: 0 1 90px; min-width: 18px; height: 3px; background: repeating-linear-gradient(90deg, var(--lk-main) 0 10px, transparent 10px 16px); background-size: 16px 3px; animation: api-way 1.2s linear infinite; }
+@keyframes api-way { to { background-position-x: 16px; } }
+@media (prefers-reduced-motion: reduce) { html.topic-theme[data-topic='tools'] #api .api-way > i { animation: none; } }
+html.topic-theme[data-topic='tools'] #api .api-on { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--lk-main); }
+html.topic-theme[data-topic='tools'] #api #api-ws-log { font-family: var(--lk-mono); } html.topic-theme[data-topic='tools'] main #api #api-ws-log pre { font-size: 0.8125rem; }
+
+/* dialogs */
+html.topic-theme[data-topic='tools'] #api #api-dlg { border-color: var(--lk-rule); border-radius: 14px; background: var(--lk-panel); color: var(--lk-ink); box-shadow: var(--lk-shadow); }
+html.topic-theme[data-topic='tools'] #api #api-dlg > div:first-child { padding: 14px 16px 14px 22px; border-color: var(--lk-line); } html.topic-theme[data-topic='tools'] #api #api-dlg-body { padding: 18px 22px 22px; }
+html.topic-theme[data-topic='tools'] main #api #api-dlg-body h3 { margin: 20px 0 8px; font-size: 1.0625rem; }
+html.topic-theme[data-topic='tools'] main #api #api-dlg-body .w-full.border { justify-content: flex-start; } html.topic-theme[data-topic='tools'] #api #api-dlg-body .truncate { overflow: hidden; }
+html.topic-theme[data-topic='tools'] #api .api-exp li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--lk-line); } html.topic-theme[data-topic='tools'] main #api .api-exp button.border { width: 38px; padding: 0; }
+html.topic-theme[data-topic='tools'] body > .api-toast, html.topic-theme[data-topic='tools'] .api-toast { border-color: var(--lk-rule); border-radius: 9px; background: var(--lk-on); color: var(--lk-on-ink); font-size: 0.9375rem; box-shadow: var(--lk-shadow); }
+
+/* ── phones and tablets: the request, its answer, then the collections ── */
+@media (max-width: 1023px) {
+  html.topic-theme[data-topic='tools'] #api .api-side { order: 2; }
+  html.topic-theme[data-topic='tools'] #api .tree-row { flex-wrap: wrap; min-height: 42px; }
+  html.topic-theme[data-topic='tools'] #api .tree-row .truncate { flex: 1 1 0; }
+  html.topic-theme[data-topic='tools'] #api .tree-row .acts { display: none; } html.topic-theme[data-topic='tools'] #api .api-more { display: grid; place-items: center; width: 40px; height: 36px; margin: 0 -6px 0 auto; color: var(--lk-soft); }
+  html.topic-theme[data-topic='tools'] #api .tree-row.cur .api-more { color: inherit; }
+  html.topic-theme[data-topic='tools'] #api .tree-row.acting .acts { position: static; display: flex; flex: 1 0 100%; visibility: visible; background: none; } html.topic-theme[data-topic='tools'] #api .tree-row.acting .acts button { width: 42px; height: 40px; }
+}
+@media (max-width: 767px) {
+  html.topic-theme[data-topic='tools'] main:has(#api) > h1 { margin: 0 0 6px; width: auto; max-width: none; }
+  html.topic-theme[data-topic='tools'] main #api .lk-status { margin-bottom: 14px; padding: 12px; }
+  html.topic-theme[data-topic='tools'] main #api .lk-status > div > span:last-child { width: 100%; margin: 4px 0 0; } html.topic-theme[data-topic='tools'] main #api .lk-status button.border { flex: 1; min-height: 40px; padding: 4px 8px; }
+  html.topic-theme[data-topic='tools'] #api #api-mode-note { flex: 1 1 100%; }
+  html.topic-theme[data-topic='tools'] #api #api-conn-detail { padding-right: 0; } html.topic-theme[data-topic='tools'] main #api #api-conn-form :is(label, input, button) { width: 100%; }
+  html.topic-theme[data-topic='tools'] main #api #api-name { flex: 1 0 100%; font-size: 1.25rem; min-height: 42px; }
+  html.topic-theme[data-topic='tools'] #api .api-env { width: 100%; margin: 0; } html.topic-theme[data-topic='tools'] #api #api-env { flex: 1; min-width: 0; max-width: none; } html.topic-theme[data-topic='tools'] main #api .api-top :is(select, button.border) { min-height: 42px; white-space: nowrap; }
+  html.topic-theme[data-topic='tools'] #api #api-line { flex-wrap: wrap; }
+  html.topic-theme[data-topic='tools'] main #api #api-method { width: 100px; padding-left: 10px; } html.topic-theme[data-topic='tools'] main #api #api-url { flex: 1 1 0; padding: 5px 10px; font-size: 1rem; } html.topic-theme[data-topic='tools'] main #api #api-send { flex: 1 0 100%; margin-top: 5px; }
+  html.topic-theme[data-topic='tools'] #api :is(#api-tabs, #api-resp nav) { flex-wrap: nowrap; margin-right: -16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } html.topic-theme[data-topic='tools'] #api :is(#api-tabs, #api-resp nav) .api-tab { flex: none; min-height: 42px; margin-bottom: 0; }
+  html.topic-theme[data-topic='tools'] main #api :is(.api-choice, #api-rv, .api-side) button.border { min-height: 40px; }
+  html.topic-theme[data-topic='tools'] #api .api-seg .api-tab { min-height: 40px; }
+  html.topic-theme[data-topic='tools'] main #api .api-kv > input:not([type='checkbox'], [type='file']) { min-height: 44px; font-size: 1rem; } html.topic-theme[data-topic='tools'] main #api .api-kv > button.border { width: 40px; min-height: 40px; }
+  html.topic-theme[data-topic='tools'] #api .api-lab { flex-wrap: wrap; gap: 4px; } html.topic-theme[data-topic='tools'] #api .api-lab > span:first-child { width: 100%; }
+  html.topic-theme[data-topic='tools'] #api #api-jf { flex: 1 1 9rem; width: auto; }
+  html.topic-theme[data-topic='tools'] main #api #api-resp { padding: 14px 12px; } html.topic-theme[data-topic='tools'] #api #api-bv > pre { margin: 0 -4px; padding: 12px; }
+  html.topic-theme[data-topic='tools'] #api .api-way { flex-wrap: nowrap; } html.topic-theme[data-topic='tools'] #api .api-way .hop { padding: 9px 11px; } html.topic-theme[data-topic='tools'] #api .api-way .to { flex: 0 1 auto; }
+  html.topic-theme[data-topic='tools'] #api #api-dlg-body { padding: 16px 14px 20px; } html.topic-theme[data-topic='tools'] #api #api-dlg > div:first-child { padding-left: 16px; }
+}
+html.topic-theme[data-topic='tools'] #api .lk-ico { display: inline-block; vertical-align: -3px; }
+html.topic-theme[data-topic='tools'] #api .api-more .lk-ico { stroke-width: 2.6; }
+html.topic-theme[data-topic='tools'] #api .api-env label::first-letter { text-transform: uppercase; }
+html.topic-theme[data-topic='tools'] #api .api-env label { display: inline-block; }
+/* a long environment name ends with dots: the ellipsis needs a block, not a flex box */
+html.topic-theme[data-topic='tools'] main #api #api-dlg-body button.truncate { display: block; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+html.topic-theme[data-topic='tools'] #api #api-ws-log > div { border-color: var(--lk-line); }
+@media (max-width: 767px) {
+  html.topic-theme[data-topic='tools'] #api #api-where { flex: 1 0 100%; }
+  html.topic-theme[data-topic='tools'] main #api .api-top > button.border { flex: 1; }
+  /* variables: the name and its buttons, the value under them */
+  html.topic-theme[data-topic='tools'] #api .api-kv:has([data-f='secret']) { flex-wrap: wrap; }
+  html.topic-theme[data-topic='tools'] main #api .api-kv:has([data-f='secret']) > input[data-f='k'] { flex: 1 1 0; width: 0; }
+  html.topic-theme[data-topic='tools'] main #api .api-kv:has([data-f='secret']) > input[data-f='v'] { order: 9; flex: 1 0 100%; margin-left: 22px; border-left: 0; }
+}

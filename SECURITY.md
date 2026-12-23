@@ -90,7 +90,7 @@ page's origin are required: whoever holds both can use your network as you.
   `#fragment`, which carries the token). They feed a private traffic statistics page.
 - Neither your requests, nor their answers, nor your collections.
 - There is no analytics script, no cookie and no tracker on /api.
-- duvoux.net loads the JetBrains Mono font from Google Fonts. A build from this repository doesn't.
+- duvoux.net loads its fonts from Google Fonts. A build from this repository doesn't: they are part of it.
 
 ## Reporting a problem
 
