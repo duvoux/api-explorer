@@ -2,10 +2,13 @@
 // become line icons (the character stays in the text, for copies, tests and screen readers), state colours for canvases,
 // long help texts folded. In the terminal look nothing here does anything.
 
+import { SIGNS } from './signs';
+
 /** The redesigned look is on (chosen before the page is painted; switching looks loads the page again) */
 export const LOOK = typeof document !== 'undefined' && document.documentElement.matches('.topic-theme[data-redone]');
 
 const P: Record<string, string> = {
+  ...SIGNS,
   lock: 'M5 9h10v8H5V9ZM7 9V6.500a3 3 0 0 1 6 0V9',
   screen: 'M3 4h14v9H3V4ZM7 17h6M10 13v4',
   trail: 'M10 5v5l3 2M4 10a6 6 0 1 1 1.800 4.300M4 16v-3h3',
@@ -22,7 +25,6 @@ const P: Record<string, string> = {
   pencil: 'M4 16l.800-3.500L13 4.300l2.700 2.700-8.200 8.200L4 16ZM11.500 6l2.700 2.700',
   warn: 'M10 3.500 17.500 16h-15L10 3.500ZM10 8.500v3.500M10 14v.100',
   check: 'm4 10.500 4 4 8-9',
-  cross: 'm5 5 10 10M15 5 5 15',
   path: 'M4 5.500h4M12 10h4M4 14.500h4M8 5.500c3 0 1 4.500 4 4.500M8 14.500c3 0 1-4.500 4-4.500',
   cloud: 'M6 15.500a3.500 3.500 0 0 1-.300-7A4.500 4.500 0 0 1 14.300 8a3.800 3.800 0 0 1-.300 7.500H6Z',
   refresh: 'M16 10a6 6 0 1 1-1.800-4.300M16 3.500v3h-3',
@@ -37,14 +39,8 @@ const P: Record<string, string> = {
   reach: 'M3 7h13M13 4l3 3-3 3M17 13H4M7 10l-3 3 3 3',
   updown: 'M7 16V4M4 7l3-3 3 3M13 4v12M10 13l3 3 3-3',
   home: 'm3 10 7-6 7 6M5 8.500V16h10V8.500',
-  full: 'M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4',
   net: 'm10 2.800 6.200 3.600v7.200L10 17.200l-6.200-3.600V6.400L10 2.800Z',
   wave: 'M3 10c2-4 4-4 7 0s5 4 7 0',
-  moon: 'M15.500 12A6.500 6.500 0 0 1 8 4.500a6 6 0 1 0 7.500 7.500Z',
-  sun: 'M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM10 2.500v2M10 15.500v2M2.500 10h2M15.500 10h2M4.700 4.700l1.400 1.400M13.900 13.900l1.400 1.400M15.300 4.700l-1.400 1.400M6.100 13.900l-1.400 1.400',
-  half: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM10 3v14M13 5v10',
-  up: 'm5 12 5-5 5 5',
-  down: 'm5 8 5 5 5-5',
   picture: 'M3 4h14v12H3V4ZM3 13.500l4-4 3.500 3.500 2.500-2 4 3.500M13 7.500v.100',
   frame: 'M4 4h12v12H4V4ZM8 8h4v4H8V8Z',
   info: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM10 9v4.500M10 6.500v.100',

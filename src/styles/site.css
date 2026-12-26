@@ -8,7 +8,14 @@
   /* Explorer full-screen mode (explorerChrome.ts): whole window, no width limit, no site footer */
   html.explorer-full main[data-explorer] { max-width: none; padding: 0.5rem 1rem; }
   html.explorer-full footer, html.explorer-full #topic-toggle { display: none; }
+  html:not(.topic-theme) footer { border-top-color: color-mix(in srgb, var(--t-green) 20%, transparent); } /* the class of the footer names a share of a colour Tailwind cannot compute */
   html.explorer-full body { min-height: 100vh; }
+  .ex-sign { display: inline-block; flex: none; width: 1.2em; height: 1.2em; margin-right: 0.35em; vertical-align: -0.25em; }
+  /* on a telephone, the title of a folded header has no room between the buttons: a line of its own under them */
+  @media (max-width: 767px) {
+    main[data-explorer] > div:first-child:has(> span:not([hidden])) { flex-wrap: wrap; row-gap: 6px; }
+    main[data-explorer] > div:first-child > span { order: 9; flex: 0 0 100%; min-width: 0; margin-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
 
   /* ── Dark theme (default) ── */
   :root {

@@ -115,10 +115,12 @@ html.topic-theme[data-redone] #topic-toggle { position: static; display: block; 
 
 /* on a phone, the header's buttons (theme, fold, full screen, languages) show their sign alone: one row; the words stay for screen readers */
 @media (max-width: 767px) {
-  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child { flex-wrap: nowrap; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child:not(:has(> span:not([hidden]))) { flex-wrap: nowrap; }
   html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child { flex-wrap: nowrap; gap: 4px; }
   html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > * { padding-inline: 7px; }
-  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > button { justify-content: flex-start; width: 40px; padding: 4px 0 4px 13px; overflow: hidden; text-align: left; white-space: nowrap; word-spacing: 40px; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > button { justify-content: center; width: 40px; padding: 4px 0; text-align: center; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > button > .ex-sign { width: 1.375em; height: 1.375em; margin: 0; vertical-align: -0.35em; }
+  html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > a { white-space: nowrap; }
   html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > a { justify-content: center; width: 40px; padding-inline: 0; font-size: 0; }
   html.topic-theme[data-redone]:not([data-topic='tools']) main[data-explorer] > div:first-child > div:last-child > a::after { content: 'FR'; font-size: 0.875rem; }

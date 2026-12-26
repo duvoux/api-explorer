@@ -3,11 +3,13 @@
 // (sphere/3D canvases, maps, tables, lists declared with a vh height) sized to what is left of the window.
 // Components need no change: their tall vh boxes are found by their classes or inline style.
 
+import { label, type Sign } from './signs';
+
 type Lang = 'fr' | 'en' | 'es';
 const L = {
-  fr: { fold: '▴ réduire l’en-tête', unfold: '▾ en-tête', full: '⛶ plein écran', exit: '✕ quitter le plein écran', dark: '☽ sombre', light: '☀ clair', auto: '◐ auto', theme: 'Changer de thème' },
-  en: { fold: '▴ collapse header', unfold: '▾ header', full: '⛶ full screen', exit: '✕ exit full screen', dark: '☽ dark', light: '☀ light', auto: '◐ auto', theme: 'Switch theme' },
-  es: { fold: '▴ plegar el encabezado', unfold: '▾ encabezado', full: '⛶ pantalla completa', exit: '✕ salir de pantalla completa', dark: '☽ oscuro', light: '☀ claro', auto: '◐ auto', theme: 'Cambiar de tema' },
+  fr: { fold: 'réduire l’en-tête', unfold: 'en-tête', full: 'plein écran', exit: 'quitter le plein écran', dark: 'sombre', light: 'clair', auto: 'auto', theme: 'Changer de thème' },
+  en: { fold: 'collapse header', unfold: 'header', full: 'full screen', exit: 'exit full screen', dark: 'dark', light: 'light', auto: 'auto', theme: 'Switch theme' },
+  es: { fold: 'plegar el encabezado', unfold: 'encabezado', full: 'pantalla completa', exit: 'salir de pantalla completa', dark: 'oscuro', light: 'claro', auto: 'auto', theme: 'Cambiar de tema' },
 };
 const btn = 'text-xs border border-terminal-green/50 text-terminal-green hover:bg-terminal-green/10 px-3 py-1 rounded transition-colors';
 /** below this, layouts stack and the components' own heights are kept */
@@ -29,7 +31,7 @@ export function initExplorerChrome() {
 
   // ── header: top row (← home … languages), then h1 and its intro paragraphs ──
   const top = main.firstElementChild as HTMLElement | null;
-  const h1 = main.querySelector<HTMLElement>(':scope > h1');
+  const h1 = main.querySelector<HTMLElement>(':scope > h1') ?? main.querySelector<HTMLElement>('h1'); // some titles are written inside the page's scene
   const intro: HTMLElement[] = [];
   for (let e = h1?.nextElementSibling as HTMLElement | null; e && e.tagName === 'P'; e = e.nextElementSibling as HTMLElement | null) intro.push(e);
   const bar = top?.lastElementChild as HTMLElement | null;
@@ -62,7 +64,8 @@ export function initExplorerChrome() {
     const apply = (t: Th) => {
       const eff = t === 'auto' ? (app ? 'dark' : null) : t;
       if (eff) root.setAttribute('data-theme', eff); else root.removeAttribute('data-theme');
-      tb.textContent = t === 'auto' && !app ? T.auto : eff === 'light' ? T.light : T.dark;
+      const [drawn, words]: [Sign, string] = t === 'auto' && !app ? ['half', T.auto] : eff === 'light' ? ['sun', T.light] : ['moon', T.dark];
+      label(tb, drawn, words);
     };
     apply(saved());
     tb.addEventListener('click', () => {
@@ -83,10 +86,10 @@ export function initExplorerChrome() {
     for (const p of intro) p.hidden = hide;
     title.hidden = !hide;
     top.style.marginBottom = hide ? '0.5rem' : '';
-    fold.textContent = folded ? T.unfold : T.fold;
+    label(fold, folded ? 'down' : 'up', folded ? T.unfold : T.fold);
     fold.hidden = isFull;
     fold.setAttribute('aria-expanded', String(!folded));
-    full.textContent = isFull ? T.exit : T.full;
+    label(full, isFull ? 'cross' : 'full', isFull ? T.exit : T.full);
     root.classList.toggle('explorer-full', isFull);
     schedule();
   };
