@@ -4,7 +4,7 @@
 // src/scripts/theme-init.js (class "topic-theme" on <html>) and can be flipped with the topic toggle.
 // Palettes only redefine the --t-* variables, like MedicalHeader does for /rdv_medical.
 
-export type Topic = 'tools' | 'profile' | 'chess' | 'fuel' | 'elections' | 'immo' | 'address' | 'health' | 'cve' | 'normes' | 'vivre' | 'noms' | 'prenoms' | 'parente' | 'meteo' | 'rappels' | 'parcoursup' | 'trains' | 'defibrillateur' | 'eau' | 'accidents' | 'rqth' | 'radio' | 'extinction' | 'lycees';
+export type Topic = 'tools' | 'profile' | 'chess' | 'fuel' | 'elections' | 'immo' | 'address' | 'health' | 'cve' | 'normes' | 'vivre' | 'noms' | 'prenoms' | 'parente' | 'meteo' | 'rappels' | 'parcoursup' | 'trains' | 'defibrillateur' | 'eau' | 'accidents' | 'rqth' | 'radio' | 'extinction' | 'lycees' | 'restaurants';
 
 type Palette = Record<'bg' | 'green' | 'dim' | 'blue' | 'yellow' | 'red' | 'cyan' | 'white' | 'gray', string>;
 
@@ -166,6 +166,12 @@ export const TOPIC_THEMES: Record<Topic, TopicTheme> = {
     light: { bg: '#fdfcf6', green: '#1b2768', dim: '#47528c', blue: '#1b2768', yellow: '#1b2768', red: '#b3132f', cyan: '#1b2768', white: '#1b2768', gray: '#535d93' },
     band: 'none',
   },
+  // Restaurants: the burgundy awning of a café, its gold letters, and the street one sees from under it (look-restaurants.css)
+  restaurants: {
+    dark: { bg: '#16090e', green: '#fbeff1', dim: '#d3b4bc', blue: '#f3c766', yellow: '#f3c766', red: '#ff9d92', cyan: '#f3c766', white: '#fbeff1', gray: '#b5959e' },
+    light: { bg: '#f7f4f5', green: '#2a0f18', dim: '#66444f', blue: '#7d1230', yellow: '#7d1230', red: '#a51d1d', cyan: '#7d1230', white: '#2a0f18', gray: '#70505a' },
+    band: 'none',
+  },
 };
 
 /** Lettering of the redesigned topics: their Google Fonts query */
@@ -193,6 +199,7 @@ const FONTS: Record<Topic, string> = {
   radio: 'family=Federo&family=Cabin:wght@400..700&family=Cabin+Condensed:wght@500;600;700&family=Yellowtail',
   extinction: 'family=Signika:wght@300..700',
   lycees: 'family=Playwrite+FR+Moderne:wght@400&family=Lexend:wght@400;500;600',
+  restaurants: 'family=Limelight&family=Oleo+Script&family=Bungee&family=Afacad:wght@400..700',
   vivre: 'family=Bricolage+Grotesque:wght@400;500;600;700;800',
   address: 'family=Oswald:wght@500;600&family=Work+Sans:wght@400;500;600;700',
 };
