@@ -4,7 +4,7 @@
 // src/scripts/theme-init.js (class "topic-theme" on <html>) and can be flipped with the topic toggle.
 // Palettes only redefine the --t-* variables, like MedicalHeader does for /rdv_medical.
 
-export type Topic = 'tools' | 'profile' | 'chess' | 'fuel' | 'elections' | 'immo' | 'address' | 'health' | 'cve' | 'normes' | 'vivre' | 'noms' | 'prenoms' | 'parente' | 'meteo' | 'rappels' | 'parcoursup' | 'trains' | 'defibrillateur' | 'eau' | 'accidents' | 'rqth' | 'radio' | 'extinction' | 'lycees' | 'restaurants';
+export type Topic = 'tools' | 'profile' | 'chess' | 'fuel' | 'elections' | 'immo' | 'address' | 'health' | 'cve' | 'normes' | 'vivre' | 'noms' | 'prenoms' | 'parente' | 'meteo' | 'rappels' | 'parcoursup' | 'trains' | 'defibrillateur' | 'eau' | 'accidents' | 'rqth' | 'radio' | 'extinction' | 'lycees' | 'restaurants' | 'ondes';
 
 type Palette = Record<'bg' | 'green' | 'dim' | 'blue' | 'yellow' | 'red' | 'cyan' | 'white' | 'gray', string>;
 
@@ -166,6 +166,12 @@ export const TOPIC_THEMES: Record<Topic, TopicTheme> = {
     light: { bg: '#fdfcf6', green: '#1b2768', dim: '#47528c', blue: '#1b2768', yellow: '#1b2768', red: '#b3132f', cyan: '#1b2768', white: '#1b2768', gray: '#535d93' },
     band: 'none',
   },
+  // The airwaves: international orange, the colour of what must be found at sea, and a receiver of brushed aluminium; at night, anthracite and embers (look-ondes.css)
+  ondes: {
+    dark: { bg: '#120d0b', green: '#ffe9dc', dim: '#d2b3a2', blue: '#ff9a5c', yellow: '#ffb27f', red: '#ff9d8a', cyan: '#ff9a5c', white: '#ffe9dc', gray: '#b99a89' },
+    light: { bg: '#edefef', green: '#1a0c04', dim: '#5a4b43', blue: '#a33600', yellow: '#1a0c04', red: '#a5200c', cyan: '#a33600', white: '#1a0c04', gray: '#665750' },
+    band: 'none',
+  },
   // Restaurants: the burgundy awning of a café, its gold letters, and the street one sees from under it (look-restaurants.css)
   restaurants: {
     dark: { bg: '#16090e', green: '#fbeff1', dim: '#d3b4bc', blue: '#f3c766', yellow: '#f3c766', red: '#ff9d92', cyan: '#f3c766', white: '#fbeff1', gray: '#b5959e' },
@@ -200,6 +206,7 @@ const FONTS: Record<Topic, string> = {
   extinction: 'family=Signika:wght@300..700',
   lycees: 'family=Playwrite+FR+Moderne:wght@400&family=Lexend:wght@400;500;600',
   restaurants: 'family=Limelight&family=Oleo+Script&family=Bungee&family=Afacad:wght@400..700',
+  ondes: 'family=Radio+Canada+Big:wght@400..700&family=Radio+Canada:wdth,wght@75..100,300..700',
   vivre: 'family=Bricolage+Grotesque:wght@400;500;600;700;800',
   address: 'family=Oswald:wght@500;600&family=Work+Sans:wght@400;500;600;700',
 };
